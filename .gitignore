@@ -91,3 +91,4 @@ dmypy.json
 .pytype/
 poetry.lock
 poetry.toml
+.python-version
