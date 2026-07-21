@@ -1,4 +1,5 @@
 from setuptools import setup
+
 from build import build
 
 # Define basic package metadata
