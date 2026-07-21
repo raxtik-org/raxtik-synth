@@ -45,7 +45,7 @@ patients_from_csv = PatientGenerator.generate_from_csv("docs/samples/sample_batc
 
 # Generate from an Excel sheet by name
 patients_from_excel = PatientGenerator.generate_from_excel(
-    "docs/samples/sample_config.xlsx", 
+    "docs/samples/sample_config.xlsx",
     sheet_name="patient"
 )
 ```

@@ -1,3 +1,4 @@
+import contextlib
 import json
 import random
 import xml.etree.ElementTree as ET
@@ -12,18 +13,26 @@ from vigilforms_data.generators.base import BaseGenerator
 from vigilforms_data.models.patient import DeathDetails, Patient
 
 fake = Faker()
+
+
 class PatientDataError(Exception):
     """Base exception for all errors in vigilforms-data."""
+
     pass
 
 
 class PatientGenConfigError(PatientDataError):
-    """Raised when there is an error loading or validating the patient generator configuration."""
+    """Raised when there is an error loading or validating the patient generator
+
+    configuration.
+    """
+
     pass
 
 
 class PatientGenerationError(PatientDataError):
     """Raised when there is an error during patient generation."""
+
     pass
 
 
@@ -33,13 +42,16 @@ class PatientGenConfig(BaseModel):
     # Faker locale settings: supports string, list of strings, or dict of weights
     locale: str | list[str] | dict[str, float] | None = Field(
         default=None,
-        description="Faker locale settings: supports string (e.g., 'es_ES'), list of strings, or dict of weights"
+        description=(
+            "Faker locale settings: supports string (e.g., 'es_ES'), "
+            "list of strings, or dict of weights"
+        ),
     )
 
     # Date formatting string for generated dates (e.g. "%Y-%m-%d")
     date_format: str = Field(
         default="%Y-%m-%d",
-        description="Date formatting string (strftime compatible) for generated dates"
+        description="Date formatting string (strftime compatible) for generated dates",
     )
 
     # Masking settings: maps field names to a replacement string or symbol pattern
@@ -112,14 +124,27 @@ class PatientGenConfig(BaseModel):
                 data = json.load(f)
             return cls.model_validate(data)
         except FileNotFoundError as e:
-            raise PatientGenConfigError(f"Configuration file not found: {filepath}") from e
+            raise PatientGenConfigError(
+                f"Configuration file not found: {filepath}"
+            ) from e
         except json.JSONDecodeError as e:
-            raise PatientGenConfigError(f"Invalid JSON format in {filepath}: {e}") from e
+            raise PatientGenConfigError(
+                f"Invalid JSON format in {filepath}: {e}"
+            ) from e
         except ValidationError as e:
-            details = "; ".join([f"{'.'.join(str(p) for p in err['loc'])}: {err['msg']}" for err in e.errors()])
-            raise PatientGenConfigError(f"Configuration schema validation failed for {filepath}: {details}") from e
+            details = "; ".join(
+                [
+                    f"{'.'.join(str(p) for p in err['loc'])}: {err['msg']}"
+                    for err in e.errors()
+                ]
+            )
+            raise PatientGenConfigError(
+                f"Configuration schema validation failed for {filepath}: {details}"
+            ) from e
         except Exception as e:
-            raise PatientGenConfigError(f"Failed to load configuration from {filepath}: {e}") from e
+            raise PatientGenConfigError(
+                f"Failed to load configuration from {filepath}: {e}"
+            ) from e
 
     @classmethod
     def from_yaml(cls, filepath: str) -> "PatientGenConfig":
@@ -129,14 +154,27 @@ class PatientGenConfig(BaseModel):
                 data = yaml.safe_load(f)
             return cls.model_validate(data)
         except FileNotFoundError as e:
-            raise PatientGenConfigError(f"Configuration file not found: {filepath}") from e
+            raise PatientGenConfigError(
+                f"Configuration file not found: {filepath}"
+            ) from e
         except yaml.YAMLError as e:
-            raise PatientGenConfigError(f"Invalid YAML format in {filepath}: {e}") from e
+            raise PatientGenConfigError(
+                f"Invalid YAML format in {filepath}: {e}"
+            ) from e
         except ValidationError as e:
-            details = "; ".join([f"{'.'.join(str(p) for p in err['loc'])}: {err['msg']}" for err in e.errors()])
-            raise PatientGenConfigError(f"Configuration schema validation failed for {filepath}: {details}") from e
+            details = "; ".join(
+                [
+                    f"{'.'.join(str(p) for p in err['loc'])}: {err['msg']}"
+                    for err in e.errors()
+                ]
+            )
+            raise PatientGenConfigError(
+                f"Configuration schema validation failed for {filepath}: {details}"
+            ) from e
         except Exception as e:
-            raise PatientGenConfigError(f"Failed to load configuration from {filepath}: {e}") from e
+            raise PatientGenConfigError(
+                f"Failed to load configuration from {filepath}: {e}"
+            ) from e
 
     @classmethod
     def from_csv(cls, filepath: str, column_name: str) -> list[str]:
@@ -144,12 +182,16 @@ class PatientGenConfig(BaseModel):
         try:
             df = pd.read_csv(filepath)
             if column_name not in df.columns:
-                raise PatientGenConfigError(f"Column '{column_name}' not found in CSV file: {filepath}")
+                raise PatientGenConfigError(
+                    f"Column '{column_name}' not found in CSV file: {filepath}"
+                )
             return cast(list[str], df[column_name].dropna().astype(str).tolist())
         except FileNotFoundError as e:
             raise PatientGenConfigError(f"CSV file not found: {filepath}") from e
         except Exception as e:
-            raise PatientGenConfigError(f"Failed to load CSV data from {filepath}: {e}") from e
+            raise PatientGenConfigError(
+                f"Failed to load CSV data from {filepath}: {e}"
+            ) from e
 
     @classmethod
     def from_excel(cls, filepath: str, sheet_name: str, column_name: str) -> list[str]:
@@ -157,12 +199,17 @@ class PatientGenConfig(BaseModel):
         try:
             df = pd.read_excel(filepath, sheet_name=sheet_name)
             if column_name not in df.columns:
-                raise PatientGenConfigError(f"Column '{column_name}' not found in sheet '{sheet_name}' of Excel file: {filepath}")
+                raise PatientGenConfigError(
+                    f"Column '{column_name}' not found in "
+                    f"sheet '{sheet_name}' of Excel file: {filepath}"
+                )
             return cast(list[str], df[column_name].dropna().astype(str).tolist())
         except FileNotFoundError as e:
             raise PatientGenConfigError(f"Excel file not found: {filepath}") from e
         except Exception as e:
-            raise PatientGenConfigError(f"Failed to load Excel data from {filepath}: {e}") from e
+            raise PatientGenConfigError(
+                f"Failed to load Excel data from {filepath}: {e}"
+            ) from e
 
     @classmethod
     def from_xml(cls, filepath: str) -> "PatientGenConfig":
@@ -175,17 +222,30 @@ class PatientGenConfig(BaseModel):
         except ET.ParseError as e:
             raise PatientGenConfigError(f"Invalid XML format in {filepath}: {e}") from e
         except Exception as e:
-            raise PatientGenConfigError(f"Failed to parse XML from {filepath}: {e}") from e
+            raise PatientGenConfigError(
+                f"Failed to parse XML from {filepath}: {e}"
+            ) from e
 
         try:
             config_dict: dict[str, Any] = {}
             for child in root:
                 if len(child) > 0:
                     # Handle lists of string values
-                    if child.tag in ["death_causes", "salutations_pool", "autopsy_choices"]:
-                        config_dict[child.tag] = [item.text for item in child if item.text]
+                    if child.tag in [
+                        "death_causes",
+                        "salutations_pool",
+                        "autopsy_choices",
+                    ]:
+                        config_dict[child.tag] = [
+                            item.text for item in child if item.text
+                        ]
                     # Handle mapping dict values
-                    elif child.tag in ["mask_rules", "gender_map", "autopsy_map", "gender_probability"]:
+                    elif child.tag in [
+                        "mask_rules",
+                        "gender_map",
+                        "autopsy_map",
+                        "gender_probability",
+                    ]:
                         sub_dict: dict[str, Any] = {}
                         for subchild in child:
                             if len(subchild) > 0:
@@ -195,7 +255,11 @@ class PatientGenConfig(BaseModel):
                             else:
                                 if child.tag == "gender_probability":
                                     try:
-                                        sub_dict[subchild.tag] = float(subchild.text) if subchild.text else 0.0
+                                        sub_dict[subchild.tag] = (
+                                            float(subchild.text)
+                                            if subchild.text
+                                            else 0.0
+                                        )
                                     except ValueError:
                                         sub_dict[subchild.tag] = subchild.text
                                 else:
@@ -218,10 +282,19 @@ class PatientGenConfig(BaseModel):
                                 config_dict[child.tag] = val
             return cls.model_validate(config_dict)
         except ValidationError as e:
-            details = "; ".join([f"{'.'.join(str(p) for p in err['loc'])}: {err['msg']}" for err in e.errors()])
-            raise PatientGenConfigError(f"Configuration schema validation failed for XML {filepath}: {details}") from e
+            details = "; ".join(
+                [
+                    f"{'.'.join(str(p) for p in err['loc'])}: {err['msg']}"
+                    for err in e.errors()
+                ]
+            )
+            raise PatientGenConfigError(
+                f"Configuration schema validation failed for XML {filepath}: {details}"
+            ) from e
         except Exception as e:
-            raise PatientGenConfigError(f"Failed to validate configuration from XML {filepath}: {e}") from e
+            raise PatientGenConfigError(
+                f"Failed to validate configuration from XML {filepath}: {e}"
+            ) from e
 
 
 class PatientGenerator(BaseGenerator):
@@ -243,18 +316,24 @@ class PatientGenerator(BaseGenerator):
         except Exception as e:
             if isinstance(e, PatientGenerationError):
                 raise e
-            raise PatientGenerationError(f"Failed to generate patient profile: {e}") from e
+            raise PatientGenerationError(
+                f"Failed to generate patient profile: {e}"
+            ) from e
 
     def _generate(self, **kwargs: Any) -> Patient:
         config = self._override_config(kwargs)
 
         # 1. Demographics
         age, age_unit = self._generate_demographics(kwargs)
-        is_baby = (age_unit in ["Days", "Months"]) or (age == 0) or (age_unit == "Years" and age <= 3)
+        is_baby = (
+            (age_unit in ["Days", "Months"])
+            or (age == 0)
+            or (age_unit == "Years" and age <= 3)
+        )
 
         # 2. Names
-        salutation, first_name, middle_name, last_name, full_name = self._generate_names(
-            config, is_baby, kwargs
+        salutation, first_name, middle_name, last_name, full_name = (
+            self._generate_names(config, is_baby, kwargs)
         )
 
         # 3. Patient ID
@@ -264,9 +343,15 @@ class PatientGenerator(BaseGenerator):
         gender = self._generate_gender(config, kwargs)
 
         # 4. Weight & Height
-        weight, weight_unit, height, height_ft, height_in, height_unit, height_display = (
-            self._generate_weight_and_height(config, is_baby, kwargs)
-        )
+        (
+            weight,
+            weight_unit,
+            height,
+            height_ft,
+            height_in,
+            height_unit,
+            height_display,
+        ) = self._generate_weight_and_height(config, is_baby, kwargs)
 
         # 5. Death Details
         death_details = self._generate_death_details(config, kwargs)
@@ -333,7 +418,9 @@ class PatientGenerator(BaseGenerator):
 
         return salutation, first_name, middle_name, last_name, full_name
 
-    def _generate_id(self, config: PatientGenConfig, kwargs: dict[str, Any]) -> str | None:
+    def _generate_id(
+        self, config: PatientGenConfig, kwargs: dict[str, Any]
+    ) -> str | None:
         if not config.include_patient_id:
             return None
         raw_id = kwargs.get("patient_id") or str(
@@ -362,12 +449,13 @@ class PatientGenerator(BaseGenerator):
 
         return age, age_unit
 
-    def _generate_gender(self, config: PatientGenConfig, kwargs: dict[str, Any]) -> str | None:
+    def _generate_gender(
+        self, config: PatientGenConfig, kwargs: dict[str, Any]
+    ) -> str | None:
         genders = list(config.gender_probability.keys())
         weights = list(config.gender_probability.values())
         gender_seed = str(
-            kwargs.get("gender")
-            or random.choices(genders, weights=weights)[0]
+            kwargs.get("gender") or random.choices(genders, weights=weights)[0]
         )
         mapped_genders = config.gender_map.get(gender_seed, gender_seed)
         if isinstance(mapped_genders, list):
@@ -376,7 +464,15 @@ class PatientGenerator(BaseGenerator):
 
     def _generate_weight_and_height(
         self, config: PatientGenConfig, is_baby: bool, kwargs: dict[str, Any]
-    ) -> tuple[float | None, str | None, float | None, int | None, float | None, str | None, str | None]:
+    ) -> tuple[
+        float | None,
+        str | None,
+        float | None,
+        int | None,
+        float | None,
+        str | None,
+        str | None,
+    ]:
         # Weight
         has_weight_kwargs = "weight" in kwargs
         should_include_weight = has_weight_kwargs or random.random() < 0.95
@@ -399,7 +495,9 @@ class PatientGenerator(BaseGenerator):
                     if is_baby:
                         weight_unit = random.choice(["kg", "kgs", "g", "grams"])
                     else:
-                        weight_unit = random.choice(["kg", "kgs", "kilogram", "kilograms"])
+                        weight_unit = random.choice(
+                            ["kg", "kgs", "kilogram", "kilograms"]
+                        )
 
             if config.unit_system == "imperial":
                 if weight is None:
@@ -427,24 +525,36 @@ class PatientGenerator(BaseGenerator):
         height_unit = None
         height_display = None
 
-        has_height_kwargs = any(k in kwargs for k in ["height", "height_ft", "height_in", "height_unit"])
-        should_include_height = config.include_height and (has_height_kwargs or random.random() < 0.90)
+        has_height_kwargs = any(
+            k in kwargs for k in ["height", "height_ft", "height_in", "height_unit"]
+        )
+        should_include_height = config.include_height and (
+            has_height_kwargs or random.random() < 0.90
+        )
 
         if should_include_height:
             height_unit = config.height_format
             if config.height_format == "cm":
                 if is_baby:
-                    height = kwargs.get("height") or round(random.uniform(45.0, 55.0), 1)
+                    height = kwargs.get("height") or round(
+                        random.uniform(45.0, 55.0), 1
+                    )
                 else:
-                    height = kwargs.get("height") or round(random.uniform(150.0, 195.0), 1)
+                    height = kwargs.get("height") or round(
+                        random.uniform(150.0, 195.0), 1
+                    )
                 if height is not None:
                     height = float(height)
                 height_display = f"{height} cm"
             elif config.height_format == "in":
                 if is_baby:
-                    height = kwargs.get("height") or round(random.uniform(17.5, 22.0), 1)
+                    height = kwargs.get("height") or round(
+                        random.uniform(17.5, 22.0), 1
+                    )
                 else:
-                    height = kwargs.get("height") or round(random.uniform(59.0, 77.0), 1)
+                    height = kwargs.get("height") or round(
+                        random.uniform(59.0, 77.0), 1
+                    )
                 if height is not None:
                     height = float(height)
                 height_display = f"{height} in"
@@ -456,7 +566,9 @@ class PatientGenerator(BaseGenerator):
                     else:
                         height_in = round(random.uniform(6.0, 10.0), 1)
                 else:
-                    height_ft = kwargs.get("height_ft") or self.fake.random_int(min=4, max=6)
+                    height_ft = kwargs.get("height_ft") or self.fake.random_int(
+                        min=4, max=6
+                    )
                     # Make inches int for 90% of cases, and float for 10% of cases
                     if "height_in" in kwargs:
                         height_in = kwargs["height_in"]
@@ -470,13 +582,15 @@ class PatientGenerator(BaseGenerator):
 
                 height = float(height_ft * 12 + height_in)
 
-                notation_choice = random.choice([
-                    "ft_in_short",
-                    "ft_in_long",
-                    "ft_in_comma",
-                    "symbols_space",
-                    "symbols_compact"
-                ])
+                notation_choice = random.choice(
+                    [
+                        "ft_in_short",
+                        "ft_in_long",
+                        "ft_in_comma",
+                        "symbols_space",
+                        "symbols_compact",
+                    ]
+                )
                 if notation_choice == "ft_in_short":
                     height_display = f"{height_ft} ft {height_in} in"
                 elif notation_choice == "ft_in_long":
@@ -488,9 +602,19 @@ class PatientGenerator(BaseGenerator):
                 else:
                     height_display = f"{height_ft}'{height_in}\""
 
-        return weight, weight_unit, height, height_ft, height_in, height_unit, height_display
+        return (
+            weight,
+            weight_unit,
+            height,
+            height_ft,
+            height_in,
+            height_unit,
+            height_display,
+        )
 
-    def _generate_death_details(self, config: PatientGenConfig, kwargs: dict[str, Any]) -> DeathDetails | None:
+    def _generate_death_details(
+        self, config: PatientGenConfig, kwargs: dict[str, Any]
+    ) -> DeathDetails | None:
         died = kwargs.get("died")
         if died is None:
             died = random.random() < config.death_probability
@@ -509,11 +633,14 @@ class PatientGenerator(BaseGenerator):
 
         return DeathDetails(
             cause_of_death=cause,
-            date_of_death=kwargs.get("date_of_death") or self.fake.date_this_year().strftime(config.date_format),
+            date_of_death=kwargs.get("date_of_death")
+            or self.fake.date_this_year().strftime(config.date_format),
             autopsy_performed=autopsy,
         )
 
-    def _apply_masking_rules(self, config: PatientGenConfig, patient: Patient) -> Patient:
+    def _apply_masking_rules(
+        self, config: PatientGenConfig, patient: Patient
+    ) -> Patient:
         for field, rule in config.mask_rules.items():
             if hasattr(patient, field) or (
                 patient.death_details and hasattr(patient.death_details, field)
@@ -542,7 +669,10 @@ class PatientGenerator(BaseGenerator):
 
     @classmethod
     def generate_from_df(cls, df: "pd.DataFrame") -> list[Patient]:
-        """Generate patient profiles from a Pandas DataFrame representing batch configurations."""
+        """Generate patient profiles from a Pandas DataFrame representing batch
+
+        configurations.
+        """
         patients = []
         for _, row in df.iterrows():
             row_dict = row.to_dict()
@@ -561,7 +691,8 @@ class PatientGenerator(BaseGenerator):
                 patients.append(generator.generate())
         return patients
 
-    # TODO: Add support to generate from JSONL files (similar to CSV batch configuration)
+    # TODO: Add support to generate from JSONL files (similar to CSV batch
+    # configuration)
     @classmethod
     def generate_from_csv(cls, csv_filepath: str) -> list[Patient]:
         """Generate patient profiles from a CSV batch configuration file."""
@@ -569,9 +700,12 @@ class PatientGenerator(BaseGenerator):
         return cls.generate_from_df(df)
 
     @classmethod
-    def generate_from_excel(cls, excel_filepath: str, sheet_name: str | None = None) -> list[Patient]:
+    def generate_from_excel(
+        cls, excel_filepath: str, sheet_name: str | None = None
+    ) -> list[Patient]:
         """Generate patient profiles from an Excel batch configuration file."""
-        # If sheet_name is None, try to find a sheet named 'patient' or 'Patient', otherwise default to first sheet
+        # If sheet_name is None, try to find a sheet named 'patient' or 'Patient',
+        # otherwise default to first sheet
         try:
             xl = pd.ExcelFile(excel_filepath)
             if sheet_name is None:
@@ -595,12 +729,13 @@ def _parse_config_row(row_dict: dict[str, Any]) -> dict[str, Any]:
         if isinstance(v, str):
             v_stripped = v.strip()
             # Check if it looks like a JSON array or object
-            if (v_stripped.startswith("{") and v_stripped.endswith("}")) or \
-               (v_stripped.startswith("[") and v_stripped.endswith("]")):
-                try:
-                    v = json.loads(v_stripped.replace("'", '"'))  # support single quotes as well
-                except Exception:
-                    pass
+            if (v_stripped.startswith("{") and v_stripped.endswith("}")) or (
+                v_stripped.startswith("[") and v_stripped.endswith("]")
+            ):
+                with contextlib.suppress(Exception):
+                    v = json.loads(
+                        v_stripped.replace("'", '"')
+                    )  # support single quotes as well
             elif v_stripped.lower() == "true":
                 v = True
             elif v_stripped.lower() == "false":
