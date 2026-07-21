@@ -3,9 +3,9 @@ import click
 from vigilforms_data.generators import CaseGenerator
 
 
-@click.command()  # type: ignore[misc]
-@click.option("--count", default=1, help="Number of cases to generate.")  # type: ignore[misc]
-@click.option(  # type: ignore[misc]
+@click.command()
+@click.option("--count", default=1, help="Number of cases to generate.")
+@click.option(
     "--seed", default=None, type=int, help="Random seed for deterministic generation."
 )
 def main(count: int, seed: int | None) -> None:
