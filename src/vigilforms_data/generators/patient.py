@@ -708,12 +708,12 @@ class PatientGenerator(BaseGenerator):
         # If sheet_name is None, try to find a sheet named 'patient' or 'Patient',
         # otherwise default to first sheet
         try:
-            xl = pd.ExcelFile(excel_filepath)
-            if sheet_name is None:
-                sheet_names_lower = [str(s).lower() for s in xl.sheet_names]
-                if "patient" in sheet_names_lower:
-                    idx = sheet_names_lower.index("patient")
-                    sheet_name = str(xl.sheet_names[idx])
+            with pd.ExcelFile(excel_filepath) as xl:
+                if sheet_name is None:
+                    sheet_names_lower = [str(s).lower() for s in xl.sheet_names]
+                    if "patient" in sheet_names_lower:
+                        idx = sheet_names_lower.index("patient")
+                        sheet_name = str(xl.sheet_names[idx])
         except Exception:
             pass
 
