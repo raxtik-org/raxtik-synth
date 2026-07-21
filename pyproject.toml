@@ -45,6 +45,8 @@ mkdocs = "^1.6.1"
 mkdocs-material = "^9.7.7"
 mkdocstrings = "^1.0.6"
 mkdocstrings-python = "^2.0.5"
+pandas-stubs = "^2.0.0"
+types-PyYAML = "^6.0.1"
 
 [tool.poetry.scripts]
 vigilforms-data = "vigilforms_data.cli:main"
