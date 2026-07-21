@@ -1,7 +1,9 @@
+from typing import Any
+
 from setuptools import Extension
 
 
-def build(setup_kwargs: dict) -> None:
+def build(setup_kwargs: dict[str, Any]) -> None:
     """Build configuration callable for Poetry PEP-517 compilation."""
     try:
         from Cython.Build import cythonize
