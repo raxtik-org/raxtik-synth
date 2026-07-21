@@ -28,6 +28,7 @@ pydantic = "^2.0.0"
 faker = "^26.0.0"
 pandas = "^2.0.0"
 pyyaml = "^6.0.1"
+openpyxl = "^3.1.5"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.0.0"
@@ -40,6 +41,10 @@ mypy = "^1.8.0"
 pre-commit = "^3.6.2"
 Cython = "^3.0.10"
 setuptools = "^70.0.0"
+mkdocs = "^1.6.1"
+mkdocs-material = "^9.7.7"
+mkdocstrings = "^1.0.6"
+mkdocstrings-python = "^2.0.5"
 
 [tool.poetry.scripts]
 vigilforms-data = "vigilforms_data.cli:main"
@@ -78,3 +83,7 @@ testpaths = [
 [build-system]
 requires = ["poetry-core>=1.0.0", "setuptools", "Cython"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.pyright]
+venvPath = "/Users/prateekdagar/workspace/vigilforms-org/vigilforms-data"
+venv = "vigilforms_data_env"
