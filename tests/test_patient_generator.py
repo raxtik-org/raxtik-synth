@@ -1,5 +1,4 @@
 import pytest
-
 from vigilforms_data.generators.patient import PatientGenConfig, PatientGenerator
 from vigilforms_data.models.patient import Patient
 
@@ -14,7 +13,12 @@ def test_patient_generator_defaults() -> None:
     assert patient.age is not None
     assert patient.gender in ["Male", "M", "Female", "F", "Other", "O"]
     assert patient.weight is None or isinstance(patient.weight, float)
-    assert patient.weight_unit is None or patient.weight_unit in ["kg", "kgs", "kilogram", "kilograms"]
+    assert patient.weight_unit is None or patient.weight_unit in [
+        "kg",
+        "kgs",
+        "kilogram",
+        "kilograms",
+    ]
     assert patient.height is None  # False by default
 
 
@@ -105,7 +109,7 @@ def test_height_and_weight_units_imperial() -> None:
         "5 feet 10.5 inches",
         "5 feet, 10.5 inches",
         "5' 10.5\"",
-        "5'10.5\""
+        "5'10.5\"",
     ]
 
 
@@ -159,7 +163,8 @@ def test_config_file_loaders(tmp_path) -> None:
 
     # 4. Test XML Loader
     xml_path = tmp_path / "config.xml"
-    xml_path.write_text("""
+    xml_path.write_text(
+        """
     <config>
         <id_prefix>XML-</id_prefix>
         <include_height>true</include_height>
@@ -173,12 +178,17 @@ def test_config_file_loaders(tmp_path) -> None:
             <Other>10.0</Other>
         </gender_probability>
     </config>
-    """)
+    """
+    )
     config_xml = PatientGenConfig.from_xml(str(xml_path))
     assert config_xml.id_prefix == "XML-"
     assert config_xml.include_height is True
     assert config_xml.death_causes == ["Sepsis", "Stroke"]
-    assert config_xml.gender_probability == {"Male": 10.0, "Female": 80.0, "Other": 10.0}
+    assert config_xml.gender_probability == {
+        "Male": 10.0,
+        "Female": 80.0,
+        "Other": 10.0,
+    }
 
 
 def test_config_file_loaders_exceptions(tmp_path) -> None:
@@ -216,9 +226,11 @@ def test_patient_generator_exceptions() -> None:
 
     # Pass an unhashable or invalid value that might trigger errors or conversion issues
     # Passing an unhashable list for gender should be handled by converting to str,
-    # but we can test exception wrapper by passing invalid configuration or triggering validation error
+    # but we can test exception wrapper by passing invalid configuration or
+    # triggering validation error
     with pytest.raises(PatientGenerationError):
-        # Trigger validation/value error during Patient instantiation (e.g. invalid age type)
+        # Trigger validation/value error during Patient instantiation (e.g.,
+        # invalid age type)
         generator.generate(age="invalid_age")
 
 
@@ -230,7 +242,9 @@ def test_call_time_config_override() -> None:
 
 
 def test_baby_patient_generation() -> None:
-    generator_metric = PatientGenerator(config=PatientGenConfig(unit_system="metric", include_height=True))
+    generator_metric = PatientGenerator(
+        config=PatientGenConfig(unit_system="metric", include_height=True)
+    )
     # Generate baby in metric with unit "g" or "grams"
     baby_metric = generator_metric.generate(age=2, age_unit="Days", weight_unit="g")
     assert baby_metric.age == 2
@@ -238,9 +252,13 @@ def test_baby_patient_generation() -> None:
     if baby_metric.weight is not None:
         assert baby_metric.weight >= 2000.0 and baby_metric.weight <= 4500.0
 
-    generator_imperial = PatientGenerator(config=PatientGenConfig(unit_system="imperial", include_height=True))
+    generator_imperial = PatientGenerator(
+        config=PatientGenConfig(unit_system="imperial", include_height=True)
+    )
     # Generate baby in imperial with unit "oz"
-    baby_imperial = generator_imperial.generate(age=3, age_unit="Months", weight_unit="oz")
+    baby_imperial = generator_imperial.generate(
+        age=3, age_unit="Months", weight_unit="oz"
+    )
     assert baby_imperial.age == 3
     assert baby_imperial.age_unit == "Months"
     if baby_imperial.weight is not None:
@@ -248,12 +266,13 @@ def test_baby_patient_generation() -> None:
 
 
 def test_config_errors(tmp_path) -> None:
-    import json
-    import yaml
-    import xml.etree.ElementTree as ET
     import unittest.mock
+
     import pandas as pd
-    from vigilforms_data.generators.patient import PatientGenConfig, PatientGenConfigError
+    from vigilforms_data.generators.patient import (
+        PatientGenConfig,
+        PatientGenConfigError,
+    )
 
     # 1. JSON errors
     invalid_json = tmp_path / "invalid.json"
@@ -263,7 +282,9 @@ def test_config_errors(tmp_path) -> None:
 
     validation_err_json = tmp_path / "validation.json"
     validation_err_json.write_text('{"death_probability": "not_a_float"}')
-    with pytest.raises(PatientGenConfigError, match="Configuration schema validation failed"):
+    with pytest.raises(
+        PatientGenConfigError, match="Configuration schema validation failed"
+    ):
         PatientGenConfig.from_json(str(validation_err_json))
 
     # Not found
@@ -278,7 +299,9 @@ def test_config_errors(tmp_path) -> None:
 
     validation_err_yaml = tmp_path / "validation.yaml"
     validation_err_yaml.write_text("death_probability: not_a_float")
-    with pytest.raises(PatientGenConfigError, match="Configuration schema validation failed"):
+    with pytest.raises(
+        PatientGenConfigError, match="Configuration schema validation failed"
+    ):
         PatientGenConfig.from_yaml(str(validation_err_yaml))
 
     with pytest.raises(PatientGenConfigError, match="Configuration file not found"):
@@ -296,7 +319,9 @@ def test_config_errors(tmp_path) -> None:
     excel_file.touch()
     with unittest.mock.patch("pandas.read_excel") as mock_read_excel:
         mock_read_excel.return_value = pd.DataFrame({"other_col": [1, 2]})
-        with pytest.raises(PatientGenConfigError, match="Column 'my_col' not found in sheet"):
+        with pytest.raises(
+            PatientGenConfigError, match="Column 'my_col' not found in sheet"
+        ):
             PatientGenConfig.from_excel(str(excel_file), "sheet", "my_col")
 
     # Excel success (Line 149)
@@ -316,23 +341,34 @@ def test_config_errors(tmp_path) -> None:
 
     # XML schema validation error (element mapping invalid float)
     bad_val_xml = tmp_path / "bad.xml"
-    bad_val_xml.write_text("<root><gender_probability><Male>not_a_float</Male></gender_probability></root>")
-    with pytest.raises(PatientGenConfigError, match="Configuration schema validation failed for XML"):
+    bad_val_xml.write_text(
+        "<root><gender_probability><Male>not_a_float</Male></gender_probability></root>"
+    )
+    with pytest.raises(
+        PatientGenConfigError, match="Configuration schema validation failed for XML"
+    ):
         PatientGenConfig.from_xml(str(bad_val_xml))
 
     # XML other validation error
     bad_prob_xml = tmp_path / "bad_prob.xml"
-    bad_prob_xml.write_text("<root><death_probability>not_a_float</death_probability></root>")
-    with pytest.raises(PatientGenConfigError, match="Configuration schema validation failed for XML"):
+    bad_prob_xml.write_text(
+        "<root><death_probability>not_a_float</death_probability></root>"
+    )
+    with pytest.raises(
+        PatientGenConfigError, match="Configuration schema validation failed for XML"
+    ):
         PatientGenConfig.from_xml(str(bad_prob_xml))
 
     # XML structure with other fields
     ok_xml = tmp_path / "ok.xml"
-    ok_xml.write_text("<root><include_patient_id>false</include_patient_id><gender_probability><Male>0.5</Male></gender_probability></root>")
+    ok_xml.write_text(
+        "<root><include_patient_id>false</include_patient_id><gender_probability><Male>0.5</Male></gender_probability></root>"
+    )
     config_xml = PatientGenConfig.from_xml(str(ok_xml))
     assert config_xml.include_patient_id is False
 
-    # XML list mapping / subchild children (Line 180) and non-gender_probability subchild (Line 190) and val.isdigit() (Line 201)
+    # XML list mapping / subchild children (Line 180) and
+    # non-gender_probability subchild (Line 190) and val.isdigit() (Line 201)
     complex_xml = tmp_path / "complex.xml"
     complex_xml.write_text(
         "<root>"
@@ -350,11 +386,16 @@ def test_config_errors(tmp_path) -> None:
     assert config_complex.id_prefix == "abc"
     assert config_complex.death_probability == 1.0
 
-    # General exceptions (except Exception as e) triggered by passing wrong type (int) as filepath
-    with pytest.raises(PatientGenConfigError, match="Failed to load configuration from"):
+    # General exceptions (except Exception as e) triggered by passing
+    # wrong type (int) as filepath
+    with pytest.raises(
+        PatientGenConfigError, match="Failed to load configuration from"
+    ):
         PatientGenConfig.from_json(123)  # type: ignore
 
-    with pytest.raises(PatientGenConfigError, match="Failed to load configuration from"):
+    with pytest.raises(
+        PatientGenConfigError, match="Failed to load configuration from"
+    ):
         PatientGenConfig.from_yaml(123)  # type: ignore
 
     with pytest.raises(PatientGenConfigError, match="Failed to load CSV data from"):
@@ -367,29 +408,53 @@ def test_config_errors(tmp_path) -> None:
         PatientGenConfig.from_xml(123)  # type: ignore
 
     # XML validation general exception (Line 211-212)
-    with unittest.mock.patch.object(PatientGenConfig, "model_validate", side_effect=RuntimeError("Validation crash")):
-        with pytest.raises(PatientGenConfigError, match="Failed to validate configuration from XML"):
-            PatientGenConfig.from_xml(str(ok_xml))
+    with (
+        unittest.mock.patch.object(
+            PatientGenConfig,
+            "model_validate",
+            side_effect=RuntimeError("Validation crash"),
+        ),
+        pytest.raises(
+            PatientGenConfigError, match="Failed to validate configuration from XML"
+        ),
+    ):
+        PatientGenConfig.from_xml(str(ok_xml))
 
 
 def test_generator_edge_cases() -> None:
-    import unittest.mock
     import random
-    from vigilforms_data.generators.patient import PatientGenerator, PatientGenConfig, PatientGenerationError
+    import unittest.mock
+
+    from vigilforms_data.generators.patient import (
+        PatientGenConfig,
+        PatientGenerationError,
+        PatientGenerator,
+    )
 
     random.seed(42)
 
     # 1. generate() raising non-PatientGenerationError wraps in PatientGenerationError
     generator = PatientGenerator()
-    with unittest.mock.patch.object(generator, "_generate", side_effect=ValueError("Unexpected test error")):
-        with pytest.raises(PatientGenerationError, match="Failed to generate patient profile: Unexpected test error"):
-            generator.generate()
+    with (
+        unittest.mock.patch.object(
+            generator, "_generate", side_effect=ValueError("Unexpected test error")
+        ),
+        pytest.raises(
+            PatientGenerationError,
+            match="Failed to generate patient profile: Unexpected test error",
+        ),
+    ):
+        generator.generate()
 
     # generate() raising PatientGenerationError is re-raised directly (Line 228)
-    with unittest.mock.patch.object(generator, "_generate", side_effect=PatientGenerationError("Direct error")):
+    with unittest.mock.patch.object(
+        generator, "_generate", side_effect=PatientGenerationError("Direct error")
+    ):
         with pytest.raises(PatientGenerationError, match="Direct error") as exc_info:
             generator.generate()
-        assert not hasattr(exc_info.value, "__cause__") or exc_info.value.__cause__ is None
+        assert (
+            not hasattr(exc_info.value, "__cause__") or exc_info.value.__cause__ is None
+        )
 
     # 2. include_patient_id is False
     cfg_no_id = PatientGenConfig(include_patient_id=False)
@@ -411,7 +476,9 @@ def test_generator_edge_cases() -> None:
     assert pat_gender_str.gender == "M_str"
 
     # 5. Imperial baby weight generation when weight is None and weight_unit is lb
-    cfg_imp = PatientGenConfig(unit_system="imperial", include_height=True, height_format="ft_in")
+    cfg_imp = PatientGenConfig(
+        unit_system="imperial", include_height=True, height_format="ft_in"
+    )
     gen_imp = PatientGenerator(config=cfg_imp)
 
     # Force should_include_weight to be True by patching random.random to return 0.1
@@ -422,7 +489,9 @@ def test_generator_edge_cases() -> None:
             assert 4.5 <= baby_lb.weight <= 10.0
 
     # 6. Metric baby weight generation when weight_unit is kg (non-g) for a baby
-    cfg_metric = PatientGenConfig(unit_system="metric", include_height=True, height_format="cm")
+    cfg_metric = PatientGenConfig(
+        unit_system="metric", include_height=True, height_format="cm"
+    )
     gen_metric = PatientGenerator(config=cfg_metric)
     with unittest.mock.patch("random.random", return_value=0.1):
         baby_kg = gen_metric.generate(age=2, age_unit="Months", weight_unit="kg")
@@ -437,7 +506,7 @@ def test_generator_edge_cases() -> None:
         baby_in = gen_in.generate(age=2, age_unit="Months")
         assert baby_in.height_unit == "in"
         if baby_in.height is not None:
-             assert 17.5 <= baby_in.height <= 22.0
+            assert 17.5 <= baby_in.height <= 22.0
 
     # 8. Height in "ft_in" with various branches
     pat_ft_in_kw = gen_imp.generate(age=30, age_unit="Years", height_ft=5, height_in=7)
@@ -449,9 +518,17 @@ def test_generator_edge_cases() -> None:
         pat_ft_in_float = gen_imp.generate(age=30, age_unit="Years", height_ft=5)
         assert pat_ft_in_float.height is not None
 
-    for notation in ["ft_in_short", "ft_in_long", "ft_in_comma", "symbols_space", "symbols_compact"]:
+    for notation in [
+        "ft_in_short",
+        "ft_in_long",
+        "ft_in_comma",
+        "symbols_space",
+        "symbols_compact",
+    ]:
         with unittest.mock.patch("random.choice", return_value=notation):
-            pat_not = gen_imp.generate(age=30, age_unit="Years", height_ft=5, height_in=6)
+            pat_not = gen_imp.generate(
+                age=30, age_unit="Years", height_ft=5, height_in=6
+            )
             if notation == "ft_in_short":
                 assert pat_not.height_display == "5 ft 6.0 in"
             elif notation == "ft_in_long":
@@ -467,7 +544,7 @@ def test_generator_edge_cases() -> None:
     cfg_mask = PatientGenConfig(
         death_probability=1.0,
         death_causes=["Heart Attack"],
-        mask_rules={"cause_of_death": "MASKED", "middle_name": "MASKED"}
+        mask_rules={"cause_of_death": "MASKED", "middle_name": "MASKED"},
     )
     gen_mask = PatientGenerator(config=cfg_mask)
     pat_mask = gen_mask.generate(died=True, middle_name=None)
@@ -496,7 +573,9 @@ def test_generator_edge_cases() -> None:
     assert pat_autopsy_str.death_details.autopsy_performed == "Maybe"
 
     # Line 300: Explicit salutation for baby
-    baby_explicit_salutation = generator.generate(age=0, age_unit="Days", salutation="Baby")
+    baby_explicit_salutation = generator.generate(
+        age=0, age_unit="Days", salutation="Baby"
+    )
     assert baby_explicit_salutation.salutation == "Baby"
 
     # Line 430: Adult height in "in"
@@ -507,9 +586,7 @@ def test_generator_edge_cases() -> None:
 
     # Test custom Faker locale and custom date_format
     cfg_locale_date = PatientGenConfig(
-        locale="es_ES",
-        date_format="%d/%m/%Y",
-        death_probability=1.0
+        locale="es_ES", date_format="%d/%m/%Y", death_probability=1.0
     )
     gen_locale_date = PatientGenerator(config=cfg_locale_date)
     pat_locale_date = gen_locale_date.generate(died=True)
@@ -519,13 +596,15 @@ def test_generator_edge_cases() -> None:
     date_str = pat_locale_date.death_details.date_of_death
     assert date_str is not None
     import datetime
+
     # This will raise ValueError if date_str is not in %d/%m/%Y format
     parsed_date = datetime.datetime.strptime(date_str, "%d/%m/%Y")
     assert parsed_date is not None
 
     # Test batch generation from CSV and Excel
-    import tempfile
     import os
+    import tempfile
+
     import pandas as pd
 
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -533,10 +612,12 @@ def test_generator_edge_cases() -> None:
         excel_filepath = os.path.join(tmpdir, "test_batch.xlsx")
 
         # Write CSV
-        df = pd.DataFrame([
-            {"count": 2, "locale": "en_US", "unit_system": "imperial"},
-            {"count": 1, "locale": "es_ES", "unit_system": "metric"}
-        ])
+        df = pd.DataFrame(
+            [
+                {"count": 2, "locale": "en_US", "unit_system": "imperial"},
+                {"count": 1, "locale": "es_ES", "unit_system": "metric"},
+            ]
+        )
         df.to_csv(csv_filepath, index=False)
 
         # Write Excel with multiple sheets
@@ -550,13 +631,9 @@ def test_generator_edge_cases() -> None:
         assert patients_csv[2].weight_unit in ["kg", "kgs", "kilogram", "kilograms"]
 
         # Test generate_from_excel
-        patients_excel = PatientGenerator.generate_from_excel(excel_filepath, sheet_name="patient")
+        patients_excel = PatientGenerator.generate_from_excel(
+            excel_filepath, sheet_name="patient"
+        )
         assert len(patients_excel) == 3
         assert patients_excel[0].weight_unit in ["lb", "lbs", "pound", "pounds"]
         assert patients_excel[2].weight_unit in ["kg", "kgs", "kilogram", "kilograms"]
-
-
-
-
-
-
