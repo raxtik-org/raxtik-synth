@@ -4,8 +4,8 @@ import random
 import xml.etree.ElementTree as ET
 from typing import Any, Literal, cast
 
-import pandas as pd  # type: ignore[import-untyped]
-import yaml  # type: ignore[import-untyped]
+import pandas as pd
+import yaml
 from faker import Faker
 from pydantic import BaseModel, Field, ValidationError
 
@@ -185,7 +185,7 @@ class PatientGenConfig(BaseModel):
                 raise PatientGenConfigError(
                     f"Column '{column_name}' not found in CSV file: {filepath}"
                 )
-            return cast(list[str], df[column_name].dropna().astype(str).tolist())
+            return [str(val) for val in df[column_name].dropna()]
         except FileNotFoundError as e:
             raise PatientGenConfigError(f"CSV file not found: {filepath}") from e
         except Exception as e:
@@ -203,7 +203,7 @@ class PatientGenConfig(BaseModel):
                     f"Column '{column_name}' not found in "
                     f"sheet '{sheet_name}' of Excel file: {filepath}"
                 )
-            return cast(list[str], df[column_name].dropna().astype(str).tolist())
+            return [str(val) for val in df[column_name].dropna()]
         except FileNotFoundError as e:
             raise PatientGenConfigError(f"Excel file not found: {filepath}") from e
         except Exception as e:
@@ -580,7 +580,7 @@ class PatientGenerator(BaseGenerator):
                 height_ft = int(height_ft) if height_ft is not None else 0
                 height_in = float(height_in) if height_in is not None else 0.0
 
-                height = float(height_ft * 12 + height_in)
+                height = height_ft * 12 + height_in
 
                 notation_choice = random.choice(
                     [
@@ -675,7 +675,8 @@ class PatientGenerator(BaseGenerator):
         """
         patients = []
         for _, row in df.iterrows():
-            row_dict = row.to_dict()
+            # Convert keys to str to satisfy mypy's dict[str, Any] requirement
+            row_dict = {str(k): v for k, v in row.to_dict().items()}
             # Extract count, default to 1
             count = int(row_dict.pop("count", 1))
 
@@ -709,14 +710,14 @@ class PatientGenerator(BaseGenerator):
         try:
             xl = pd.ExcelFile(excel_filepath)
             if sheet_name is None:
-                sheet_names_lower = [s.lower() for s in xl.sheet_names]
+                sheet_names_lower = [str(s).lower() for s in xl.sheet_names]
                 if "patient" in sheet_names_lower:
                     idx = sheet_names_lower.index("patient")
-                    sheet_name = xl.sheet_names[idx]
+                    sheet_name = str(xl.sheet_names[idx])
         except Exception:
             pass
 
-        df = pd.read_excel(excel_filepath, sheet_name=sheet_name)
+        df = cast(pd.DataFrame, pd.read_excel(excel_filepath, sheet_name=sheet_name))
         return cls.generate_from_df(df)
 
 

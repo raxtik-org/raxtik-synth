@@ -1,4 +1,7 @@
+from typing import Any
+
 from pydantic import BaseModel
+
 from vigilforms_data.generators import BaseGenerator, CaseGenerator
 from vigilforms_data.models import AdverseEventCase
 
@@ -34,7 +37,7 @@ def test_register_custom_section() -> None:
 
     # 2. Define custom generator
     class CustomVaccineGenerator(BaseGenerator):
-        def generate(self, **kwargs) -> VaccineDetails:
+        def generate(self, **kwargs: Any) -> VaccineDetails:
             return VaccineDetails(vaccine_name="Vax-A", batch="B999")
 
     generator = CaseGenerator(seed=42)

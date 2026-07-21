@@ -1,4 +1,7 @@
+from pathlib import Path
+
 import pytest
+
 from vigilforms_data.generators.patient import PatientGenConfig, PatientGenerator
 from vigilforms_data.models.patient import Patient
 
@@ -140,7 +143,7 @@ def test_field_and_pattern_masking() -> None:
     assert patient.age is None
 
 
-def test_config_file_loaders(tmp_path) -> None:
+def test_config_file_loaders(tmp_path: Path) -> None:
     # 1. Test JSON Loader
     json_path = tmp_path / "config.json"
     json_path.write_text('{"id_prefix": "JSON-", "include_height": true}')
@@ -191,7 +194,7 @@ def test_config_file_loaders(tmp_path) -> None:
     }
 
 
-def test_config_file_loaders_exceptions(tmp_path) -> None:
+def test_config_file_loaders_exceptions(tmp_path: Path) -> None:
     from vigilforms_data.generators import PatientGenConfigError
 
     # Non-existent file
@@ -265,10 +268,11 @@ def test_baby_patient_generation() -> None:
         assert baby_imperial.weight >= 70.0 and baby_imperial.weight <= 160.0
 
 
-def test_config_errors(tmp_path) -> None:
+def test_config_errors(tmp_path: Path) -> None:
     import unittest.mock
 
     import pandas as pd
+
     from vigilforms_data.generators.patient import (
         PatientGenConfig,
         PatientGenConfigError,
