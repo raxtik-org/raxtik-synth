@@ -48,10 +48,12 @@ jobs:
         run: poetry install --no-interaction
 
       - name: Run linting
-        run: make lint
+        run: |
+          poetry run ruff check .
+          poetry run ruff format --check .
 
       - name: Run type checking
-        run: make typecheck
+        run: poetry run mypy src
 
       - name: Run tests
-        run: make test
+        run: poetry run pytest
