@@ -1,0 +1,3 @@
+count,locale,unit_system,include_height,height_format,death_probability,mask_rules
+2,es_ES,metric,True,cm,0.2,"{'first_name': 'pattern:*'}"
+3,en_US,imperial,True,ft_in,0.0,

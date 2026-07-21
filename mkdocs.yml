@@ -39,6 +39,7 @@ markdown_extensions:
 
 nav:
   - Introduction: index.md
+  - API Reference: reference.md
 
 plugins:
   - search

@@ -5,6 +5,7 @@ def build(setup_kwargs: dict) -> None:
     """Build configuration callable for Poetry PEP-517 compilation."""
     try:
         from Cython.Build import cythonize
+
         use_cython = True
     except ImportError:
         use_cython = False
@@ -24,4 +25,3 @@ def build(setup_kwargs: dict) -> None:
         )
     else:
         print("Warning: Cython is not installed. Skipping C-extension build.")
-
