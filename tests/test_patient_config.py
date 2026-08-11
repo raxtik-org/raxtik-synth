@@ -1,5 +1,6 @@
 import unittest.mock
 from pathlib import Path
+from typing import cast
 
 import pandas as pd
 import pytest
@@ -200,21 +201,21 @@ def test_config_errors(tmp_path: Path) -> None:
     with pytest.raises(
         PatientGenConfigError, match="Failed to load configuration from"
     ):
-        PatientGenConfig.from_json(123)  # type: ignore[arg-type]  # noqa: arg-type
+        PatientGenConfig.from_json(cast(str, 123))
 
     with pytest.raises(
         PatientGenConfigError, match="Failed to load configuration from"
     ):
-        PatientGenConfig.from_yaml(123)  # type: ignore[arg-type]  # noqa: arg-type
+        PatientGenConfig.from_yaml(cast(str, 123))
 
     with pytest.raises(PatientGenConfigError, match="Failed to load CSV data from"):
-        PatientGenConfig.from_csv(123, "col")  # type: ignore[arg-type]  # noqa: arg-type
+        PatientGenConfig.from_csv(cast(str, 123), "col")
 
     with pytest.raises(PatientGenConfigError, match="Failed to load Excel data from"):
-        PatientGenConfig.from_excel(123, "sheet", "col")  # type: ignore[arg-type]  # noqa: arg-type
+        PatientGenConfig.from_excel(cast(str, 123), "sheet", "col")
 
     with pytest.raises(PatientGenConfigError, match="Failed to parse XML from"):
-        PatientGenConfig.from_xml(123)  # type: ignore[arg-type]  # noqa: arg-type
+        PatientGenConfig.from_xml(cast(str, 123))
 
     # XML validation general exception
     with (
