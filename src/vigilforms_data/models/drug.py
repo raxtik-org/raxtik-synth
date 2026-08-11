@@ -30,6 +30,10 @@ class Product(BaseModel):
     ndc: str | None = Field(
         default=None, description="National Drug Code (NDC) or Unique ID"
     )
+    action_taken: str | None = Field(
+        default=None,
+        description="Action taken with the drug (e.g. Drug withdrawn, Dose reduced, No change)",
+    )
     is_suspect: bool = Field(
         default=True,
         description="True if the drug is suspected to have caused the reaction",

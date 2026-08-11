@@ -86,3 +86,9 @@ case = generator.generate_case(form_type="cioms_i")
 
 print(case.model_dump_json(indent=2))
 ```
+
+---
+
+## 👥 Contributors
+
+Contributions are welcome! Please see [contributor.md](contributor.md) for the list of people who have contributed to this project.

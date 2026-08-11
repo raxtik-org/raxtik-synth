@@ -1,25 +1,42 @@
 import random
 from typing import Any
 
+from faker import Faker
+
 from vigilforms_data.generators.base import BaseGenerator, fake
-from vigilforms_data.models.admin import Manufacturer, Reporter
+from vigilforms_data.generators.reporter.config import ReporterGenConfig
+from vigilforms_data.generators.utils import format_country, get_country_by_locale
+from vigilforms_data.models.reporter import Manufacturer, Reporter
 
 
 class ReporterGenerator(BaseGenerator):
     """Generates safety event reporter contact details."""
 
+    default_config = ReporterGenConfig()
+
+    def __init__(self, config: ReporterGenConfig | None = None) -> None:
+        self.config = config or self.default_config
+        self.fake = Faker(self.config.locale) if self.config.locale else fake
+
     def generate(self, **kwargs: Any) -> Reporter:
         occupation = random.choice(["Physician", "Pharmacist", "Nurse", "Consumer"])
         is_hp = occupation != "Consumer"
 
+        locale_str = self.config.locale or (
+            self.fake.locales[0] if hasattr(self.fake, "locales") else "en_US"
+        )
+        country_obj = get_country_by_locale(locale_str)
+        reporter_country = format_country(country_obj, self.config.country_format)
+
         return Reporter(
-            name=f"{fake.prefix()} {fake.last_name()}",
-            address=fake.address().replace("\n", ", "),
-            phone=fake.phone_number(),
-            email=fake.email(),
+            name=f"{self.fake.prefix()} {self.fake.last_name()}",
+            address=self.fake.address().replace("\n", ", "),
+            phone=self.fake.phone_number(),
+            email=self.fake.email(),
             occupation=occupation,
             is_health_professional=is_hp,
             disclose_identity=random.random() < 0.90,
+            reporter_country=reporter_country,
         )
 
 
@@ -32,8 +49,9 @@ class ManufacturerGenerator(BaseGenerator):
         )
         ctrl_num = f"{fake.random_int(10, 99)}US{fake.random_int(100000, 999999)}"
 
-        date_received = fake.date_this_year().isoformat()
-        date_report = fake.date_this_year().isoformat()
+        date_received_dt = fake.date_this_year()
+        date_received = date_received_dt.isoformat()
+        date_report = fake.date_between(start_date=date_received_dt).isoformat()
 
         return Manufacturer(
             manufacturer_name=company,

@@ -45,16 +45,16 @@ class PatientGenerator(BaseGenerator):
             or (age_unit == "Years" and age <= 3)
         )
 
+        # Gender
+        gender = self._generate_gender(config, kwargs)
+
         # 2. Names
         salutation, first_name, middle_name, last_name, full_name = (
-            self._generate_names(config, is_baby, kwargs)
+            self._generate_names(config, is_baby, gender, kwargs)
         )
 
         # 3. Patient ID
         patient_id = self._generate_id(config, kwargs)
-
-        # Gender
-        gender = self._generate_gender(config, kwargs)
 
         # 4. Weight & Height
         (
@@ -105,7 +105,11 @@ class PatientGenerator(BaseGenerator):
         )
 
     def _generate_names(
-        self, config: PatientGenConfig, is_baby: bool, kwargs: dict[str, Any]
+        self,
+        config: PatientGenConfig,
+        is_baby: bool,
+        gender: str | None,
+        kwargs: dict[str, Any],
     ) -> tuple[str | None, str | None, str | None, str | None, str | None]:
         salutation = None
         if config.include_salutation and not is_baby:
@@ -115,13 +119,36 @@ class PatientGenerator(BaseGenerator):
         elif kwargs.get("salutation"):
             salutation = kwargs.get("salutation")
 
+        gender_lower = (gender or "").lower()
+        is_female = gender_lower == "f" or any(
+            x in gender_lower
+            for x in ["female", "fem", "mujer", "woman", "sra", "mrs", "ms"]
+        )
+        is_male = gender_lower == "m" or any(
+            x in gender_lower for x in ["male", "hombre", "man", "sr", "mr", "masc"]
+        )
+
         first_name = None
         if config.include_first_name:
-            first_name = kwargs.get("first_name") or self.fake.first_name()
+            if kwargs.get("first_name"):
+                first_name = kwargs.get("first_name")
+            elif is_female:
+                first_name = self.fake.first_name_female()
+            elif is_male:
+                first_name = self.fake.first_name_male()
+            else:
+                first_name = self.fake.first_name()
 
         middle_name = None
         if config.include_middle_name:
-            middle_name = kwargs.get("middle_name") or self.fake.first_name()
+            if kwargs.get("middle_name"):
+                middle_name = kwargs.get("middle_name")
+            elif is_female:
+                middle_name = self.fake.first_name_female()
+            elif is_male:
+                middle_name = self.fake.first_name_male()
+            else:
+                middle_name = self.fake.first_name()
 
         last_name = None
         if config.include_last_name:

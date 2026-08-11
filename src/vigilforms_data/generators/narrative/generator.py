@@ -2,11 +2,17 @@ import random
 from typing import Any
 
 from vigilforms_data.generators.base import BaseGenerator, fake
+from vigilforms_data.generators.narrative.config import NarrativeGenConfig
 from vigilforms_data.models.narrative import CaseNarrative, MedicalHistoryItem
 
 
 class NarrativeGenerator(BaseGenerator):
     """Generates clinical case narratives and pre-existing medical histories."""
+
+    default_config = NarrativeGenConfig()
+
+    def __init__(self, config: NarrativeGenConfig | None = None) -> None:
+        self.config = config or self.default_config
 
     def generate(self, **kwargs: Any) -> CaseNarrative:
         patient = kwargs.get("patient")
@@ -47,6 +53,7 @@ class NarrativeGenerator(BaseGenerator):
         age = getattr(patient, "age", 35) if patient else 35
         gender = getattr(patient, "gender", "unknown").lower() if patient else "unknown"
         weight = getattr(patient, "weight", 70.0) if patient else 70.0
+        weight_unit = getattr(patient, "weight_unit", "kg") if patient else "kg"
 
         suspect_drugs = [
             p.product_name for p in products if getattr(p, "is_suspect", True)
@@ -55,16 +62,32 @@ class NarrativeGenerator(BaseGenerator):
             ", ".join(suspect_drugs) if suspect_drugs else "suspect medication"
         )
 
+        concomitant_drugs = [
+            p.product_name for p in products if not getattr(p, "is_suspect", True)
+        ]
+        concomitant_str = (
+            ", ".join(concomitant_drugs)
+            if concomitant_drugs
+            else "concomitant medication"
+        )
+
         reaction_terms = [r.reaction_term for r in reactions]
         reaction_str = ", ".join(reaction_terms) if reaction_terms else "adverse event"
 
-        history_str = ", ".join(h.description for h in history_items)
+        history_str = (
+            ", ".join(h.description for h in history_items) if history_items else "none"
+        )
 
-        narrative_summary = (
-            f"This is a report of a {age}-year-old {gender} patient "
-            f"weighing {weight} kg with a relevant medical history of {history_str}. "
-            f"The patient experienced {reaction_str} following administration of "
-            f"the suspect drug {suspect_str}."
+        template = random.choice(self.config.templates)
+        narrative_summary = template.format(
+            age=age,
+            gender=gender,
+            weight=weight,
+            weight_unit=weight_unit,
+            history=history_str,
+            reactions=reaction_str,
+            suspect_drugs=suspect_str,
+            concomitant_drugs=concomitant_str,
         )
 
         return CaseNarrative(
