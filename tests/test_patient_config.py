@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+
 from vigilforms_data.generators.patient import PatientGenConfig, PatientGenConfigError
 
 
@@ -199,21 +200,21 @@ def test_config_errors(tmp_path: Path) -> None:
     with pytest.raises(
         PatientGenConfigError, match="Failed to load configuration from"
     ):
-        PatientGenConfig.from_json(123)  # type: ignore
+        PatientGenConfig.from_json(123)  # type: ignore[arg-type]  # noqa: arg-type
 
     with pytest.raises(
         PatientGenConfigError, match="Failed to load configuration from"
     ):
-        PatientGenConfig.from_yaml(123)  # type: ignore
+        PatientGenConfig.from_yaml(123)  # type: ignore[arg-type]  # noqa: arg-type
 
     with pytest.raises(PatientGenConfigError, match="Failed to load CSV data from"):
-        PatientGenConfig.from_csv(123, "col")  # type: ignore
+        PatientGenConfig.from_csv(123, "col")  # type: ignore[arg-type]  # noqa: arg-type
 
     with pytest.raises(PatientGenConfigError, match="Failed to load Excel data from"):
-        PatientGenConfig.from_excel(123, "sheet", "col")  # type: ignore
+        PatientGenConfig.from_excel(123, "sheet", "col")  # type: ignore[arg-type]  # noqa: arg-type
 
     with pytest.raises(PatientGenConfigError, match="Failed to parse XML from"):
-        PatientGenConfig.from_xml(123)  # type: ignore
+        PatientGenConfig.from_xml(123)  # type: ignore[arg-type]  # noqa: arg-type
 
     # XML validation general exception
     with (

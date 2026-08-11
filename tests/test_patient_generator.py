@@ -1,4 +1,5 @@
 import pytest
+
 from vigilforms_data.generators.patient import PatientGenConfig, PatientGenerator
 from vigilforms_data.models.patient import Patient
 
