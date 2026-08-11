@@ -1,12 +1,8 @@
 import random
 from typing import Any
 
-from faker import Faker
-
-from vigilforms_data.generators.base import BaseGenerator
+from vigilforms_data.generators.base import BaseGenerator, fake
 from vigilforms_data.models.drug import Product
-
-fake = Faker()
 
 
 class ProductGenerator(BaseGenerator):
@@ -55,7 +51,11 @@ class ProductGenerator(BaseGenerator):
                     stop_date=stop_date,
                     lot_number=f"LOT{fake.random_int(min=10000, max=99999)}",
                     expiration_date=fake.date_this_decade().isoformat(),
-                    ndc=f"{fake.random_int(10000,99999):05d}-{fake.random_int(100,999):03d}-{fake.random_int(10,99):02d}",
+                    ndc=(
+                        f"{fake.random_int(10000, 99999):05d}-"
+                        f"{fake.random_int(100, 999):03d}-"
+                        f"{fake.random_int(10, 99):02d}"
+                    ),
                     is_suspect=True,
                 )
             )

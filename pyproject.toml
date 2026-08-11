@@ -1,13 +1,14 @@
-[tool.poetry]
+[project]
 name = "vigilforms-data"
 version = "0.1.0"
 description = "A synthetic pharmacovigilance data generator for CIOMS, MedWatch, and other regulatory forms."
-authors = ["Prateek Dagar"]
-license = "Apache-2.0"
 readme = "README.md"
-repository = "https://github.com/VigilForms/vigilforms-data"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [
+    {name = "Prateek Dagar"}
+]
 keywords = ["pharmacovigilance", "synthetic-data", "cioms", "medwatch", "testing", "nlp", "ocr"]
-build = "build.py"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -20,56 +21,50 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Medical Science Apps.",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
+dependencies = [
+    "click>=8.1.7",
+    "pydantic>=2.0.0",
+    "faker>=26.0.0",
+    "pandas>=2.0.0",
+    "pyyaml>=6.0.1",
+    "openpyxl>=3.1.5",
+]
 
-[tool.poetry.dependencies]
-python = "^3.12"
-click = "^8.1.7"
-pydantic = "^2.0.0"
-faker = "^26.0.0"
-pandas = "^2.0.0"
-pyyaml = "^6.0.1"
-openpyxl = "^3.1.5"
-
-[tool.poetry.group.dev.dependencies]
-pytest = "^8.0.0"
-pytest-cov = "^4.1.0"
-pytest-mock = "^3.12.0"
-ruff = "^0.3.0"
-black = "^24.2.0"
-isort = "^5.13.2"
-mypy = "^1.8.0"
-pre-commit = "^3.6.2"
-Cython = "^3.0.10"
-setuptools = "^70.0.0"
-mkdocs = "^1.6.1"
-mkdocs-material = "^9.7.7"
-mkdocstrings = "^1.0.6"
-mkdocstrings-python = "^2.0.5"
-pandas-stubs = "^2.0.0"
-types-PyYAML = "^6.0.1"
-
-[tool.poetry.scripts]
+[project.scripts]
 vigilforms-data = "vigilforms_data.cli:main"
 
-[tool.black]
-line-length = 88
-target-version = ['py312']
-include = '\.pyi?$'
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
+    "pytest-mock>=3.12.0",
+    "ruff>=0.3.0",
+    "mypy>=1.8.0",
+    "pre-commit>=3.6.2",
+    "tox>=4.15.0",
+    "tox-uv>=1.11.0",
+    "mkdocs>=1.6.1",
+    "mkdocs-material>=9.7.7",
+    "mkdocstrings>=1.0.6",
+    "mkdocstrings-python>=2.0.5",
+    "pandas-stubs>=2.0.0",
+    "types-PyYAML>=6.0.1",
+    "Cython>=3.0.10",
+    "setuptools>=70.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0.0", "Cython"]
+build-backend = "setuptools.build_meta"
 
 [tool.ruff]
 line-length = 88
-target-version = "py312"
+target-version = "py310"
+exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP", "B", "C4", "SIM", "TID"]
 ignore = []
-
-[tool.ruff.lint.isort]
-known-first-party = ["vigilforms_data"]
-
-[tool.isort]
-profile = "black"
-multi_line_output = 3
 
 [tool.mypy]
 python_version = "3.12"
@@ -84,10 +79,6 @@ addopts = "-ra -q --cov=src/vigilforms_data"
 testpaths = [
     "tests",
 ]
-
-[build-system]
-requires = ["poetry-core>=1.0.0", "setuptools", "Cython"]
-build-backend = "poetry.core.masonry.api"
 
 [tool.pyright]
 venvPath = "/Users/prateekdagar/workspace/vigilforms-org/vigilforms-data"
