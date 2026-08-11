@@ -1,36 +1,42 @@
 import random
 from typing import Any
 
-from vigilforms_data.generators.base import BaseGenerator, fake
+from vigilforms_data.generators.base import (
+    BaseGenerator,
+    BaseLookupSource,
+    InMemoryLookupSource,
+    fake,
+)
+from vigilforms_data.generators.drug.config import DrugGenConfig
 from vigilforms_data.models.drug import Product
 
 
 class ProductGenerator(BaseGenerator):
     """Generates synthetic product medications (suspect and concomitant drugs)."""
 
+    default_config = DrugGenConfig()
+
+    def __init__(self, config: DrugGenConfig | None = None) -> None:
+        self.config = config or self.default_config
+
+        # Suspect pool source
+        if isinstance(self.config.suspect_pool, BaseLookupSource):
+            self.suspect_source = self.config.suspect_pool
+        else:
+            self.suspect_source = InMemoryLookupSource(self.config.suspect_pool)
+
+        # Concomitant pool source
+        if isinstance(self.config.concomitant_pool, BaseLookupSource):
+            self.concomitant_source = self.config.concomitant_pool
+        else:
+            self.concomitant_source = InMemoryLookupSource(self.config.concomitant_pool)
+
     def generate(self, **kwargs: Any) -> list[Product]:
-        # Define a pool of suspect and concomitant drugs
-        suspect_pool = [
-            ("Aspirin", "100mg QD", "Oral", "Prophylaxis"),
-            ("Ibuprofen", "400mg TID", "Oral", "Pain relief"),
-            ("Amoxicillin", "500mg TID", "Oral", "Infection"),
-            ("Warfarin", "5mg QD", "Oral", "Anticoagulation"),
-            ("Contrast Media", "100ml", "Intravenous", "Imaging contrast"),
-        ]
-
-        concomitant_pool = [
-            ("Metformin", "1000mg BID", "Oral", "Type 2 Diabetes"),
-            ("Lisinopril", "10mg QD", "Oral", "Hypertension"),
-            ("Atorvastatin", "20mg QD", "Oral", "Hypercholesterolemia"),
-            ("Omeprazole", "20mg QD", "Oral", "GERD"),
-            ("Levothyroxine", "75mcg QD", "Oral", "Hypothyroidism"),
-        ]
-
         products = []
 
         # 1. Generate suspect drug(s)
         num_suspects = random.randint(1, 2)
-        selected_suspects = random.sample(suspect_pool, k=num_suspects)
+        selected_suspects = self.suspect_source.get_sample(num_suspects)
 
         for name, dosage, route, indication in selected_suspects:
             start_date = fake.date_this_year()
@@ -39,6 +45,10 @@ class ProductGenerator(BaseGenerator):
                 fake.date_between(start_date=start_date).isoformat()
                 if random.random() < 0.70
                 else None
+            )
+
+            action_taken = random.choice(
+                ["Drug withdrawn", "Dose reduced", "Dose not changed", "Unknown"]
             )
 
             products.append(
@@ -56,13 +66,14 @@ class ProductGenerator(BaseGenerator):
                         f"{fake.random_int(100, 999):03d}-"
                         f"{fake.random_int(10, 99):02d}"
                     ),
+                    action_taken=action_taken,
                     is_suspect=True,
                 )
             )
 
         # 2. Generate concomitant drug(s)
         num_concomitants = random.randint(0, 3)
-        selected_concomitants = random.sample(concomitant_pool, k=num_concomitants)
+        selected_concomitants = self.concomitant_source.get_sample(num_concomitants)
 
         for name, dosage, route, indication in selected_concomitants:
             products.append(

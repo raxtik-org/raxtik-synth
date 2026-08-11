@@ -19,6 +19,8 @@ setup_kwargs = {
         "faker>=26.0.0",
         "pandas>=2.0.0",
         "pyyaml>=6.0.1",
+        "openpyxl>=3.1.5",
+        "pycountry>=24.6.1",
     ],
     "entry_points": {
         "console_scripts": [

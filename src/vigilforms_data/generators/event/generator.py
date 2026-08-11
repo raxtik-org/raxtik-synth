@@ -1,36 +1,73 @@
 import random
 from typing import Any
 
-from vigilforms_data.generators.base import BaseGenerator, fake
+from vigilforms_data.generators.base import (
+    BaseGenerator,
+    BaseLookupSource,
+    InMemoryLookupSource,
+    fake,
+)
+from vigilforms_data.generators.event.config import EventGenConfig
 from vigilforms_data.models.event import Reaction, SeriousnessCriteria
 
 
 class ReactionGenerator(BaseGenerator):
     """Generates a list of adverse drug reactions."""
 
-    def generate(self, **kwargs: Any) -> list[Reaction]:
-        reactions_pool = [
-            ("Stevens-Johnson syndrome", "Not recovered"),
-            ("Acute kidney injury", "Recovering"),
-            ("Anaphylaxis", "Fatal"),
-            ("Hepatotoxicity", "Recovered with sequelae"),
-            ("Severe cutaneous adverse reaction", "Recovered"),
-            ("Dizziness", "Recovered"),
-            ("Granulocytopenia", "Recovering"),
-        ]
+    default_config = EventGenConfig()
 
+    def __init__(self, config: EventGenConfig | None = None) -> None:
+        self.config = config or self.default_config
+        self.reactions_source: BaseLookupSource
+        if isinstance(self.config.reactions_pool, BaseLookupSource):
+            self.reactions_source = self.config.reactions_pool
+        else:
+            self.reactions_source = InMemoryLookupSource(self.config.reactions_pool)
+
+    def generate(self, **kwargs: Any) -> list[Reaction]:
         num_reactions = random.randint(1, 3)
-        selected = random.sample(reactions_pool, k=num_reactions)
+        selected = self.reactions_source.get_sample(num_reactions)
 
         reactions = []
-        for term, outcome in selected:
+        for pt_name, outcome, verbatim, llt_name, llt_code, pt_code in selected:
+            onset_dt = fake.date_this_year()
+            onset_date = onset_dt.isoformat()
+
+            end_date = None
+            duration = None
+            if (
+                outcome in ["Recovered", "Recovering", "Recovered with sequelae"]
+                and random.random() < 0.70
+            ):
+                end_dt = fake.date_between(start_date=onset_dt)
+                end_date = end_dt.isoformat()
+                days = (end_dt - onset_dt).days
+                duration = f"{days} Days"
+
+            reported_reaction = (
+                verbatim if self.config.include_reported_reaction else None
+            )
+
+            meddra_fields = {}
+            if self.config.include_meddra_codes:
+                meddra_fields = {
+                    "llt_code": llt_code,
+                    "llt_name": llt_name,
+                    "pt_code": pt_code,
+                    "pt_name": pt_name,
+                }
+
             reactions.append(
                 Reaction(
-                    reaction_term=term,
-                    onset_date=fake.date_this_year().isoformat(),
+                    reaction_term=pt_name,
+                    onset_date=onset_date,
+                    end_date=end_date,
+                    duration=duration,
                     outcome=outcome,
                     abated_after_stopping=random.choice(["Yes", "No", "N/A"]),
                     reappeared_after_restart=random.choice(["Yes", "No", "N/A"]),
+                    reported_reaction=reported_reaction,
+                    **meddra_fields,
                 )
             )
         return reactions
