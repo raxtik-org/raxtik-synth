@@ -337,11 +337,23 @@ def test_generator_edge_cases() -> None:
         csv_filepath = os.path.join(tmpdir, "test_batch.csv")
         excel_filepath = os.path.join(tmpdir, "test_batch.xlsx")
 
-        # Write CSV
+        # Write CSV — explicit adult age makes weight_unit pool deterministic
         df = pd.DataFrame(
             [
-                {"count": 2, "locale": "en_US", "unit_system": "imperial"},
-                {"count": 1, "locale": "es_ES", "unit_system": "metric"},
+                {
+                    "count": 2,
+                    "locale": "en_US",
+                    "unit_system": "imperial",
+                    "age": 30,
+                    "age_unit": "Years",
+                },
+                {
+                    "count": 1,
+                    "locale": "es_ES",
+                    "unit_system": "metric",
+                    "age": 30,
+                    "age_unit": "Years",
+                },
             ]
         )
         df.to_csv(csv_filepath, index=False)
@@ -354,14 +366,7 @@ def test_generator_edge_cases() -> None:
         patients_csv = PatientGenerator.generate_from_csv(csv_filepath)
         assert len(patients_csv) == 3
         assert patients_csv[0].weight_unit in ["lb", "lbs", "pound", "pounds"]
-        assert patients_csv[2].weight_unit in [
-            "kg",
-            "kgs",
-            "kilogram",
-            "kilograms",
-            "g",
-            "grams",
-        ]
+        assert patients_csv[2].weight_unit in ["kg", "kgs", "kilogram", "kilograms"]
 
         # Test generate_from_excel
         patients_excel = PatientGenerator.generate_from_excel(
@@ -369,11 +374,4 @@ def test_generator_edge_cases() -> None:
         )
         assert len(patients_excel) == 3
         assert patients_excel[0].weight_unit in ["lb", "lbs", "pound", "pounds"]
-        assert patients_excel[2].weight_unit in [
-            "kg",
-            "kgs",
-            "kilogram",
-            "kilograms",
-            "g",
-            "grams",
-        ]
+        assert patients_excel[2].weight_unit in ["kg", "kgs", "kilogram", "kilograms"]
