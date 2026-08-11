@@ -2,7 +2,9 @@ from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel
-from vigilforms_data.generators import BaseGenerator, CaseGenerator
+
+from vigilforms_data.generators import CaseGenerator
+from vigilforms_data.generators.base import BaseGenerator, BaseLookupSource
 from vigilforms_data.models import AdverseEventCase
 
 
@@ -95,7 +97,6 @@ def test_custom_sqlite_lookup_source(tmp_path: Path) -> None:
     import sqlite3
 
     from vigilforms_data.generators import (
-        BaseLookupSource,
         DrugGenConfig,
         ProductGenerator,
     )
