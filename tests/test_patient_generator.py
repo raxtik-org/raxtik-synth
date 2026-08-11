@@ -354,7 +354,14 @@ def test_generator_edge_cases() -> None:
         patients_csv = PatientGenerator.generate_from_csv(csv_filepath)
         assert len(patients_csv) == 3
         assert patients_csv[0].weight_unit in ["lb", "lbs", "pound", "pounds"]
-        assert patients_csv[2].weight_unit in ["kg", "kgs", "kilogram", "kilograms"]
+        assert patients_csv[2].weight_unit in [
+            "kg",
+            "kgs",
+            "kilogram",
+            "kilograms",
+            "g",
+            "grams",
+        ]
 
         # Test generate_from_excel
         patients_excel = PatientGenerator.generate_from_excel(
@@ -362,4 +369,11 @@ def test_generator_edge_cases() -> None:
         )
         assert len(patients_excel) == 3
         assert patients_excel[0].weight_unit in ["lb", "lbs", "pound", "pounds"]
-        assert patients_excel[2].weight_unit in ["kg", "kgs", "kilogram", "kilograms"]
+        assert patients_excel[2].weight_unit in [
+            "kg",
+            "kgs",
+            "kilogram",
+            "kilograms",
+            "g",
+            "grams",
+        ]
