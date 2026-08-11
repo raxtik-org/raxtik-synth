@@ -15,6 +15,7 @@ class Reporter(BaseModel):
     disclose_identity: bool = Field(
         True, description="True if reporter agrees to share identity with manufacturer"
     )
+    reporter_country: str | None = Field(None, description="Country of the reporter")
 
 
 class Manufacturer(BaseModel):

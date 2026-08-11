@@ -28,6 +28,8 @@ class Reaction(BaseModel):
         ..., description="Adverse event description or MedDRA Preferred Term"
     )
     onset_date: str | None = Field(None, description="Date the reaction started")
+    end_date: str | None = Field(None, description="Date the reaction ended")
+    duration: str | None = Field(None, description="Duration of the reaction")
     outcome: str | None = Field(
         None, description="Outcome of the reaction (e.g. Recovered, Fatal)"
     )
@@ -37,3 +39,10 @@ class Reaction(BaseModel):
     reappeared_after_restart: str | None = Field(
         "N/A", description="Did reaction reappear after restart? (Yes/No/N/A)"
     )
+    reported_reaction: str | None = Field(
+        None, description="The verbatim reaction term as reported"
+    )
+    llt_code: str | None = Field(None, description="MedDRA Lower Level Term Code")
+    llt_name: str | None = Field(None, description="MedDRA Lower Level Term Name")
+    pt_code: str | None = Field(None, description="MedDRA Preferred Term Code")
+    pt_name: str | None = Field(None, description="MedDRA Preferred Term Name")

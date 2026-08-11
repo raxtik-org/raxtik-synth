@@ -28,6 +28,7 @@ dependencies = [
     "pandas>=2.0.0",
     "pyyaml>=6.0.1",
     "openpyxl>=3.1.5",
+    "pycountry>=24.6.1",
 ]
 
 [project.scripts]
@@ -64,7 +65,8 @@ exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP", "B", "C4", "SIM", "TID"]
-ignore = []
+ignore = ["E501"]
+
 
 [tool.mypy]
 python_version = "3.12"
@@ -72,6 +74,8 @@ strict = true
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
 
 [tool.pytest.ini_options]
 minversion = "6.0"
