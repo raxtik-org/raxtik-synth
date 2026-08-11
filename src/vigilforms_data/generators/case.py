@@ -1,17 +1,13 @@
 import random
 from typing import Any
 
-from faker import Faker
-
 from vigilforms_data.generators.admin import ManufacturerGenerator, ReporterGenerator
-from vigilforms_data.generators.base import BaseGenerator
+from vigilforms_data.generators.base import BaseGenerator, fake
 from vigilforms_data.generators.drug import ProductGenerator
 from vigilforms_data.generators.event import ReactionGenerator, SeriousnessGenerator
 from vigilforms_data.generators.narrative import NarrativeGenerator
 from vigilforms_data.generators.patient import PatientGenerator
 from vigilforms_data.models.case import AdverseEventCase
-
-fake = Faker()
 
 
 class CaseGenerator:
@@ -20,7 +16,7 @@ class CaseGenerator:
     def __init__(self, seed: int | None = None) -> None:
         if seed is not None:
             random.seed(seed)
-            Faker.seed(seed)
+            fake.seed_instance(seed)
 
         # Default registered generators mapping directly to AdverseEventCase fields
         self._generators: dict[str, BaseGenerator] = {

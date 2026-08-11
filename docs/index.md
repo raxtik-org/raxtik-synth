@@ -41,11 +41,12 @@ You can download or reference sample configuration files:
 from vigilforms_data.generators import PatientGenerator
 
 # Generate from a CSV batch file
-patients_from_csv = PatientGenerator.generate_from_csv("docs/samples/sample_batch_config.csv")
+patients_from_csv = PatientGenerator.generate_from_csv(
+    "docs/samples/sample_batch_config.csv"
+)
 
 # Generate from an Excel sheet by name
 patients_from_excel = PatientGenerator.generate_from_excel(
-    "docs/samples/sample_config.xlsx",
-    sheet_name="patient"
+    "docs/samples/sample_config.xlsx", sheet_name="patient"
 )
 ```
