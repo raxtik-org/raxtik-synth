@@ -1,12 +1,8 @@
 import random
 from typing import Any
 
-from faker import Faker
-
-from vigilforms_data.generators.base import BaseGenerator
+from vigilforms_data.generators.base import BaseGenerator, fake
 from vigilforms_data.models.narrative import CaseNarrative, MedicalHistoryItem
-
-fake = Faker()
 
 
 class NarrativeGenerator(BaseGenerator):

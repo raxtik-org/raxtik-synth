@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-
 from vigilforms_data.generators.patient import PatientGenConfig, PatientGenerator
 from vigilforms_data.models.patient import Patient
 
@@ -195,7 +194,7 @@ def test_config_file_loaders(tmp_path: Path) -> None:
 
 
 def test_config_file_loaders_exceptions(tmp_path: Path) -> None:
-    from vigilforms_data.generators import PatientGenConfigError
+    from vigilforms_data.generators.patient import PatientGenConfigError
 
     # Non-existent file
     with pytest.raises(PatientGenConfigError):
@@ -223,7 +222,7 @@ def test_config_file_loaders_exceptions(tmp_path: Path) -> None:
 
 
 def test_patient_generator_exceptions() -> None:
-    from vigilforms_data.generators import PatientGenerationError
+    from vigilforms_data.generators.patient import PatientGenerationError
 
     generator = PatientGenerator()
 
@@ -272,7 +271,6 @@ def test_config_errors(tmp_path: Path) -> None:
     import unittest.mock
 
     import pandas as pd
-
     from vigilforms_data.generators.patient import (
         PatientGenConfig,
         PatientGenConfigError,
