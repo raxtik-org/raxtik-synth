@@ -5,6 +5,12 @@ class Product(BaseModel):
     product_name: str = Field(
         ..., description="Name of the suspect or concomitant drug/substance"
     )
+    generic_name: str | None = Field(
+        default=None, description="Generic name or active substance of the drug"
+    )
+    formulation: str | None = Field(
+        default=None, description="Physical form of the drug (e.g. Tablet, Capsule)"
+    )
     dosage: str | None = Field(
         default=None, description="Dosage details (e.g. 100mg BID)"
     )

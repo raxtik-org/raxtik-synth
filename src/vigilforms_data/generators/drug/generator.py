@@ -38,7 +38,14 @@ class ProductGenerator(BaseGenerator):
         num_suspects = random.randint(1, 2)
         selected_suspects = self.suspect_source.get_sample(num_suspects)
 
-        for name, dosage, route, indication in selected_suspects:
+        for item in selected_suspects:
+            if len(item) == 6:
+                name, generic_name, formulation, dosage, route, indication = item
+            else:
+                name, dosage, route, indication = item
+                generic_name = None
+                formulation = None
+
             start_date = fake.date_this_year()
             # Stop date is either start_date + N days, or still ongoing (None)
             stop_date = (
@@ -54,6 +61,8 @@ class ProductGenerator(BaseGenerator):
             products.append(
                 Product(
                     product_name=name,
+                    generic_name=generic_name,
+                    formulation=formulation,
                     dosage=dosage,
                     route=route,
                     indication=indication,
@@ -75,10 +84,19 @@ class ProductGenerator(BaseGenerator):
         num_concomitants = random.randint(0, 3)
         selected_concomitants = self.concomitant_source.get_sample(num_concomitants)
 
-        for name, dosage, route, indication in selected_concomitants:
+        for item in selected_concomitants:
+            if len(item) == 6:
+                name, generic_name, formulation, dosage, route, indication = item
+            else:
+                name, dosage, route, indication = item
+                generic_name = None
+                formulation = None
+
             products.append(
                 Product(
                     product_name=name,
+                    generic_name=generic_name,
+                    formulation=formulation,
                     dosage=dosage,
                     route=route,
                     indication=indication,
