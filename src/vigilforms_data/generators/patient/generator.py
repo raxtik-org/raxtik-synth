@@ -424,13 +424,23 @@ class PatientGenerator(BaseGenerator):
             # Clean and parse the config fields
             cleaned_config = parse_config_row(row_dict)
 
+            # Separate config settings from generation kwargs
+            config_data = {}
+            gen_kwargs = {}
+            config_fields = PatientGenConfig.model_fields
+            for k, v in cleaned_config.items():
+                if k in config_fields:
+                    config_data[k] = v
+                else:
+                    gen_kwargs[k] = v
+
             # Initialize config and generator
-            config = PatientGenConfig.model_validate(cleaned_config)
+            config = PatientGenConfig.model_validate(config_data)
             generator = cls(config=config)
 
             # Generate the requested count of patients
             for _ in range(count):
-                patients.append(generator.generate())
+                patients.append(generator.generate(**gen_kwargs))
         return patients
 
     # TODO: Add support to generate from JSONL files (similar to CSV batch
