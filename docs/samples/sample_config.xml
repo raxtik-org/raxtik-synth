@@ -1,0 +1,7 @@
+<root>
+  <locale>es_ES</locale>
+  <date_format>%d/%m/%Y</date_format>
+  <include_height>true</include_height>
+  <height_format>cm</height_format>
+  <death_probability>0.15</death_probability>
+</root>

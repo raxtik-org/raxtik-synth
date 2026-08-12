@@ -1,0 +1,22 @@
+name: Close Stale Issues and Pull Requests
+
+on:
+  schedule:
+    - cron: '30 1 * * *'
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          stale-issue-message: 'This issue is stale because it has been open 300 days with no activity.'
+          close-issue-message: 'This issue has been closed due to inactivity.'
+          stale-pr-message: 'This pull request is stale because it has been open 300 days with no activity.'
+          close-pr-message: 'This pull request has been closed due to inactivity.'
+          days-before-stale: 300
+          days-before-close: 7
