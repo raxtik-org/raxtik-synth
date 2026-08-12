@@ -27,8 +27,8 @@ vigilforms-data/
 │   └── vigilforms_data/
 │       ├── __init__.py
 │       ├── cli.py         # Command-line interface to generate datasets
-│       ├── generator.py   # Main generation engine
-│       └── models.py      # Pydantic schemas representing the data structure
+│       ├── generators/    # Generators module
+│       └── models/        # Models module
 └── tests/                 # Unit and integration test suites
 ```
 
@@ -78,14 +78,15 @@ Alternatively, you can install the package directly via `pip`:
 ## 🚀 Basic Usage (Concept)
 
 ```python
-from vigilforms_data.generator import CaseGenerator
+from vigilforms_data.generators import CaseGenerator
 
-# Generate a single CIOMS I compatible case payload
+# Generate a single adverse event case payload
 generator = CaseGenerator()
-case = generator.generate_case(form_type="cioms_i")
+case = generator.generate_case()
 
 print(case.model_dump_json(indent=2))
 ```
+
 
 ---
 

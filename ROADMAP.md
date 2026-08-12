@@ -19,6 +19,10 @@ This document outlines the development plan and future scope for the `vigilforms
   - [ ] **Terminology Hooks**: Allow pulling valid codes/terms dynamically (e.g. supporting user-hosted MedDRA, WHO Drug B3/C3 dictionaries, Korea link terms) without package licensing conflicts.
 * **Localization**:
   - [ ] **Multilingual Data Generation**: Expand Faker localization across multiple fields (reporter occupations, medical terms, remarks).
+* **Performance & Verification**:
+  - [ ] **Performance Benchmarking Suite**: Integrate automated execution benchmarking to monitor case generation throughput.
+  - [ ] **Cython Optimizations**: Optimize performance bottlenecks inside compiled generator modules.
+
 
 ### 🤖 Phase 3: Future Release (v0.3.0+)
 * **AI Feature Enhancements**:
