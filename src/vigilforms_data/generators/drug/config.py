@@ -19,23 +19,66 @@ class DrugGenConfigError(GeneratorError):
 class DrugGenConfig(BaseModel):
     """Configuration class for generating synthetic product medications."""
 
-    suspect_pool: BaseLookupSource | list[tuple[str, str, str, str]] = Field(
+    suspect_pool: (
+        BaseLookupSource
+        | list[tuple[str, str, str, str]]
+        | list[tuple[str, str, str, str, str, str]]
+    ) = Field(
         default_factory=lambda: [
-            ("Aspirin", "100mg QD", "Oral", "Prophylaxis"),
-            ("Ibuprofen", "400mg TID", "Oral", "Pain relief"),
-            ("Amoxicillin", "500mg TID", "Oral", "Infection"),
-            ("Warfarin", "5mg QD", "Oral", "Anticoagulation"),
-            ("Contrast Media", "100ml", "Intravenous", "Imaging contrast"),
+            (
+                "Aspirin",
+                "Acetylsalicylic Acid",
+                "Tablet",
+                "100mg QD",
+                "Oral",
+                "Prophylaxis",
+            ),
+            ("Ibuprofen", "Ibuprofen", "Tablet", "400mg TID", "Oral", "Pain relief"),
+            ("Amoxicillin", "Amoxicillin", "Capsule", "500mg TID", "Oral", "Infection"),
+            ("Warfarin", "Warfarin", "Tablet", "5mg QD", "Oral", "Anticoagulation"),
+            (
+                "Contrast Media",
+                "Iodinated Contrast",
+                "Injection",
+                "100ml",
+                "Intravenous",
+                "Imaging contrast",
+            ),
         ]
     )
 
-    concomitant_pool: BaseLookupSource | list[tuple[str, str, str, str]] = Field(
+    concomitant_pool: (
+        BaseLookupSource
+        | list[tuple[str, str, str, str]]
+        | list[tuple[str, str, str, str, str, str]]
+    ) = Field(
         default_factory=lambda: [
-            ("Metformin", "1000mg BID", "Oral", "Type 2 Diabetes"),
-            ("Lisinopril", "10mg QD", "Oral", "Hypertension"),
-            ("Atorvastatin", "20mg QD", "Oral", "Hypercholesterolemia"),
-            ("Omeprazole", "20mg QD", "Oral", "GERD"),
-            ("Levothyroxine", "75mcg QD", "Oral", "Hypothyroidism"),
+            (
+                "Metformin",
+                "Metformin Hydrochloride",
+                "Tablet",
+                "1000mg BID",
+                "Oral",
+                "Type 2 Diabetes",
+            ),
+            ("Lisinopril", "Lisinopril", "Tablet", "10mg QD", "Oral", "Hypertension"),
+            (
+                "Atorvastatin",
+                "Atorvastatin Calcium",
+                "Tablet",
+                "20mg QD",
+                "Oral",
+                "Hypercholesterolemia",
+            ),
+            ("Omeprazole", "Omeprazole", "Capsule", "20mg QD", "Oral", "GERD"),
+            (
+                "Levothyroxine",
+                "Levothyroxine Sodium",
+                "Tablet",
+                "75mcg QD",
+                "Oral",
+                "Hypothyroidism",
+            ),
         ]
     )
 
@@ -67,8 +110,8 @@ class DrugGenConfig(BaseModel):
     @classmethod
     def from_csv(
         cls, filepath: str, suspect: bool = True
-    ) -> list[tuple[str, str, str, str]]:
-        """Load lookup pools from a CSV file. Expected columns: product_name, dosage, route, indication."""
+    ) -> list[tuple[str, str, str, str] | tuple[str, str, str, str, str, str]]:
+        """Load lookup pools from a CSV file. Expected columns: product_name, dosage, route, indication. Optional: generic_name, formulation."""
         try:
             df = pd.read_csv(filepath)
             required = ["product_name", "dosage", "route", "indication"]
@@ -77,15 +120,39 @@ class DrugGenConfig(BaseModel):
                     raise DrugGenConfigError(
                         f"Required column '{col}' not found in CSV file: {filepath}"
                     )
-            return [
-                (
-                    str(r["product_name"]),
-                    str(r["dosage"]),
-                    str(r["route"]),
-                    str(r["indication"]),
-                )
-                for _, r in df.dropna(subset=["product_name"]).iterrows()
-            ]
+
+            has_extended = "generic_name" in df.columns and "formulation" in df.columns
+
+            rows: list[
+                tuple[str, str, str, str] | tuple[str, str, str, str, str, str]
+            ] = []
+
+            for _, r in df.dropna(subset=["product_name"]).iterrows():
+                if has_extended:
+                    rows.append(
+                        (
+                            str(r["product_name"]),
+                            str(r["generic_name"])
+                            if not pd.isna(r["generic_name"])
+                            else "",
+                            str(r["formulation"])
+                            if not pd.isna(r["formulation"])
+                            else "",
+                            str(r["dosage"]),
+                            str(r["route"]),
+                            str(r["indication"]),
+                        )
+                    )
+                else:
+                    rows.append(
+                        (
+                            str(r["product_name"]),
+                            str(r["dosage"]),
+                            str(r["route"]),
+                            str(r["indication"]),
+                        )
+                    )
+            return rows
         except Exception as e:
             if isinstance(e, DrugGenConfigError):
                 raise e
