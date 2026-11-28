@@ -1,25 +1,48 @@
 [project]
 name = "raxtik-synth"
 version = "0.1.0"
-description = "A synthetic pharmacovigilance data generator for CIOMS, MedWatch, and other regulatory forms."
+description = "Synthetic pharmacovigilance (PV) data generation infrastructure for CIOMS, MedWatch, and ICH E2B adverse event safety cases."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "Apache-2.0"}
+license = {text = "AGPL-3.0-only"}
 authors = [
     {name = "Prateek Dagar"}
 ]
-keywords = ["pharmacovigilance", "synthetic-data", "cioms", "medwatch", "testing", "nlp", "ocr"]
+keywords = [
+    "pharmacovigilance",
+    "synthetic-data",
+    "adverse-events",
+    "cioms",
+    "cioms-1",
+    "medwatch",
+    "medwatch-3500a",
+    "ich-e2b",
+    "e2b-r3",
+    "drug-safety",
+    "clinical-safety",
+    "faers",
+    "icsr",
+    "healthcare-ai",
+    "ocr",
+    "nlp",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: Apache Software License",
+    "Intended Audience :: Healthcare Industry",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Testing",
+    "Typing :: Typed",
 ]
 dependencies = [
     "click>=8.1.7",
@@ -29,8 +52,19 @@ dependencies = [
     "pyyaml>=6.0.1",
     "openpyxl>=3.1.5",
     "pycountry>=24.6.1",
+]
+
+[project.optional-dependencies]
+faers = [
     "raxtik-etl>=0.1.0; python_version>='3.11'",
 ]
+
+[project.urls]
+Homepage = "https://github.com/raxtik-org/raxtik-synth"
+Documentation = "https://raxtik-synth.readthedocs.io/"
+Repository = "https://github.com/raxtik-org/raxtik-synth.git"
+Issues = "https://github.com/raxtik-org/raxtik-synth/issues"
+Changelog = "https://github.com/raxtik-org/raxtik-synth/blob/main/CHANGELOG.md"
 
 [project.scripts]
 raxtik-synth = "raxtik_synth.cli:main"
@@ -91,7 +125,3 @@ addopts = "-ra -q --cov=src/raxtik_synth"
 testpaths = [
     "tests",
 ]
-
-[tool.pyright]
-venvPath = "/Users/prateekdagar/workspace/raxtik-org/raxtik-synth"
-venv = "raxtik_synth_env"

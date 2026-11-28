@@ -1,23 +1,24 @@
 # Raxtik Synth
 
 [![CI](https://github.com/raxtik-org/raxtik-synth/actions/workflows/ci.yml/badge.svg)](https://github.com/raxtik-org/raxtik-synth/actions/workflows/ci.yml)
-[![Docs](https://img.shields.io/badge/docs-GitHub_Pages-blue.svg)](https://raxtik-org.github.io/raxtik-synth/)
+[![Docs](https://img.shields.io/badge/docs-ReadTheDocs-blue.svg)](https://raxtik-synth.readthedocs.io/)
 [![codecov](https://codecov.io/gh/raxtik-org/raxtik-synth/branch/main/graph/badge.svg)](https://codecov.io/gh/raxtik-org/raxtik-synth)
 [![PyPI version](https://img.shields.io/pypi/v/raxtik-synth.svg)](https://pypi.org/project/raxtik-synth/)
 [![Python Versions](https://img.shields.io/pypi/pyversions/raxtik-synth.svg)](https://pypi.org/project/raxtik-synth/)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 
-`raxtik-synth` is an open-source Python library for generating synthetic, privacy-compliant pharmacovigilance data for regulatory forms (such as CIOMS I, MedWatch 3500A, and custom safety forms).
+`raxtik-synth` is an open-source Python library for generating realistic synthetic pharmacovigilance (PV) data. It provides structured adverse-event cases, patient demographics, medicinal products, clinical reactions, reporters, outcomes, and unstructured narratives for developing, testing, and evaluating safety systems.
 
-It generates complete, realistic patient records, suspect/concomitant products, clinical reactions, reporter details, clinical outcomes, and unstructured case narratives.
+The generated datasets are **synthetic and privacy-preserving by design**, enabling robust pipeline development, model benchmarking, and QA without dealing with sensitive Protected Health Information (PHI).
 
 ---
 
 ## 🎯 Use Cases
 
-* **Testing and QA:** Generate synthetic edge-case forms to check the layout boundaries and overflow handling of regulatory document renderers (such as `raxtik-forms`).
-* **AI & Document Extraction:** Train and benchmark OCR, Document Layout Analysis, and LLM-based structured data extraction models without dealing with sensitive PHI (Protected Health Information).
-* **Clinical Data Simulations:** Simulate safety datasets for pipeline development and reporting validations.
+* **Pharmacovigilance Pipeline Testing:** Simulate complete safety datasets for end-to-end ingestion, validation, and analytics pipeline verification.
+* **Regulatory Form Generation (Downstream):** Provide rich, schema-valid synthetic cases to document renderers (such as `raxtik-forms`) to test layout boundaries and overflow handling on standard CIOMS I and MedWatch 3500A documents.
+* **AI & Document Extraction Benchmarking:** Train and evaluate OCR, Document Layout Analysis, and LLM-based structured data extraction models on diverse synthetic medical scenarios.
+* **Empirical Data Grounding:** Seed synthetic cases with authentic co-occurrence patterns, dosages, and outcomes sampled from FDA FAERS safety data via `raxtik-etl`.
 
 ---
 
@@ -31,8 +32,9 @@ raxtik-synth/
 │   └── raxtik_synth/
 │       ├── __init__.py
 │       ├── cli.py         # Command-line interface to generate datasets
-│       ├── generators/    # Generators module
-│       └── models/        # Models module
+│       ├── generators/    # Domain generators (patient, drug, event, narrative, reporter)
+│       ├── models/        # Pydantic data models (BFC/E2B aligned)
+│       └── sources/       # Empirical data sources (FAERS via raxtik-etl)
 └── tests/                 # Unit and integration test suites
 ```
 
@@ -40,35 +42,60 @@ raxtik-synth/
 
 ## 📦 Installation
 
-### Installing with uv
+### Core Package
+
+Install `raxtik-synth` using pip:
 
 ```bash
-uv pip install -e .
+pip install raxtik-synth
 ```
 
-### Installing with pip
-
-To install the package directly:
+Or using `uv`:
 
 ```bash
-pip install .
+uv pip install raxtik-synth
 ```
 
-For development/editable mode:
+### Optional FAERS Integration
+
+To enable empirical case sampling grounded in FDA FAERS datasets:
 
 ```bash
-pip install -e .
+pip install "raxtik-synth[faers]"
+```
+
+For local development in editable mode:
+
+```bash
+pip install -e ".[faers]"
 ```
 
 ---
 
-## 🚀 Basic Usage
+## 💻 Command-Line Interface (CLI)
+
+Generate synthetic safety cases directly from the terminal:
+
+```bash
+# Print a single case to stdout
+raxtik-synth
+
+# Generate 10 reproducible cases and export to JSON
+raxtik-synth --count 10 --seed 42 --output cases.json
+
+# Generate line-delimited JSON (JSONL) for bulk streaming / ML training
+raxtik-synth -n 100 -s 42 -o dataset.jsonl
+```
+
+---
+
+## 🚀 Basic Python Usage
 
 ```python
 from raxtik_synth.generators import CaseGenerator
 
-# Generate a single adverse event case payload
-generator = CaseGenerator()
+# Generate a reproducible adverse event case payload
+generator = CaseGenerator(seed=42)
 case = generator.generate_case()
 
 print(case.model_dump_json(indent=2))
@@ -76,9 +103,9 @@ print(case.model_dump_json(indent=2))
 
 ---
 
-## 🧬 Clinical & Regulatory Data Model (BFC / E2B Compliant)
+## 🧬 Regulatory & Clinical Data Models (E2B-Aligned)
 
-`raxtik-synth` aligns with the **BFC (Backward and Forward Compatibility) Element Mapping v2.02** specification covering **CIOMS I**, **FDA Form 3500A (MedWatch)**, and **ICH E2B (R2/R3)**:
+`raxtik-synth` implements **E2B(R2/R3)-aligned synthetic data models** informed by the **Backward and Forward Compatibility (BFC v2.02)** specification covering **CIOMS I**, **FDA Form 3500A (MedWatch)**, and **ICH E2B (R2/R3)**:
 
 * **Patient (`Patient`)**: Demographics, explicit **CIOMS Box 2 Initials** (`initials`), death details, and pre-existing conditions (`medical_history`).
 * **Products (`Product`)**: Suspect and concomitant medications, indications, dosage regimens, routes, lot numbers, and therapy dates.
@@ -95,17 +122,17 @@ print(case.model_dump_json(indent=2))
 
 ## ⚡ Integration with `raxtik-etl` (FDA FAERS Data)
 
-`raxtik-synth` can be seeded with real empirical data from **`raxtik-etl`** analytical packages:
+`raxtik-synth` supports optional empirical data integration through **`raxtik-etl`**, enabling synthetic PV datasets informed by real-world FAERS distributions:
 
 ```python
-# Optional integration with compiled raxtik-etl packages
+# Optional empirical data integration through raxtik-etl
 try:
-    from raxtik_etl import FAERS
+    from raxtik_synth.sources.faers import FAERSSource
 
-    # Zero-copy query over 865,000+ FDA records in < 50ms
-    # with FAERS("2004Q1", package_dir="path/to/packages") as faers:
-    #     df = faers.query("SELECT * FROM cases LIMIT 100")
-except ImportError:
+    # Initialize data source grounded in empirical FAERS package
+    source = FAERSSource(period="2004Q1")
+    # case = source.generate_case()
+except (ImportError, FileNotFoundError):
     pass
 ```
 
