@@ -1,6 +1,6 @@
-# VigilForms Data Roadmap
+# Raxtik Synth Roadmap
 
-This document outlines the development plan and future scope for the `vigilforms-data` case generation library.
+This document outlines the development plan and future scope for the `raxtik-synth` case generation library.
 
 ---
 

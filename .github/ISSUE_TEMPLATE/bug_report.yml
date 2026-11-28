@@ -29,8 +29,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: VigilForms Data Version
-      description: What version of VigilForms Data are you using?
+      label: Raxtik Synth Version
+      description: What version of Raxtik Synth are you using?
       placeholder: v0.1.0
   - type: textarea
     id: environment

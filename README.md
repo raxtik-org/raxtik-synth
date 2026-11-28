@@ -1,9 +1,9 @@
-# VigilForms Data
+# Raxtik Synth
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Python Versions](https://img.shields.io/pypi/pyversions/vigilforms.svg)](https://pypi.org/project/vigilforms/)
+[![Python Versions](https://img.shields.io/pypi/pyversions/raxtik-synth.svg)](https://pypi.org/project/raxtik-synth/)
 
-`vigilforms-data` is an open-source Python library for generating synthetic, privacy-compliant pharmacovigilance data for regulatory forms (such as CIOMS I, MedWatch 3500A, and custom safety forms).
+`raxtik-synth` is an open-source Python library for generating synthetic, privacy-compliant pharmacovigilance data for regulatory forms (such as CIOMS I, MedWatch 3500A, and custom safety forms).
 
 It generates complete, realistic patient records, suspect/concomitant products, clinical reactions, reporter details, clinical outcomes, and unstructured case narratives.
 
@@ -11,8 +11,8 @@ It generates complete, realistic patient records, suspect/concomitant products, 
 
 ## 🎯 Use Cases
 
-* **Testing and QA:** Generate synthetic edge-case forms to check the layout boundaries and overflow handling of the `vigilforms` generator.
-* **AI & Document Extraction:** Train and benchmark OCR, Document Layout Analysis, and LLM-based structured data extraction models (`vigilforms-parser`) without dealing with sensitive PHI (Protected Health Information).
+* **Testing and QA:** Generate synthetic edge-case forms to check the layout boundaries and overflow handling of regulatory document renderers (such as `raxtik-forms`).
+* **AI & Document Extraction:** Train and benchmark OCR, Document Layout Analysis, and LLM-based structured data extraction models without dealing with sensitive PHI (Protected Health Information).
 * **Clinical Data Simulations:** Simulate safety datasets for pipeline development and reporting validations.
 
 ---
@@ -20,11 +20,11 @@ It generates complete, realistic patient records, suspect/concomitant products, 
 ## 🛠️ Project Structure
 
 ```text
-vigilforms-data/
+raxtik-synth/
 ├── pyproject.toml         # Package definition and dependencies
 ├── README.md              # Project documentation
 ├── src/
-│   └── vigilforms_data/
+│   └── raxtik_synth/
 │       ├── __init__.py
 │       ├── cli.py         # Command-line interface to generate datasets
 │       ├── generators/    # Generators module
@@ -36,49 +36,32 @@ vigilforms-data/
 
 ## 📦 Installation
 
-This package compiles high-performance Cython extensions (`.so` or `.pyd`) upon installation.
-
-### Prerequisites
-
-You must have a C compiler installed on your system:
-* **macOS:** Install Xcode Command Line Tools (`xcode-select --install`).
-* **Linux:** Install `build-essential` or GCC.
-* **Windows:** Install Visual C++ Build Tools.
-
-### Installing with Poetry
-
-To install dependencies and compile the extensions locally:
+### Installing with uv
 
 ```bash
-poetry install
-```
-
-To build a wheel package for distribution:
-
-```bash
-poetry build
+uv pip install -e .
 ```
 
 ### Installing with pip
 
-Alternatively, you can install the package directly via `pip`:
+To install the package directly:
 
-* **Standard Installation:**
-  ```bash
-  pip install .
-  ```
+```bash
+pip install .
+```
 
-* **Development / Editable Mode:**
-  ```bash
-  pip install -e .
-  ```
+For development/editable mode:
+
+```bash
+pip install -e .
+```
 
 ---
 
 ## 🚀 Basic Usage
 
 ```python
-from vigilforms_data.generators import CaseGenerator
+from raxtik_synth.generators import CaseGenerator
 
 # Generate a single adverse event case payload
 generator = CaseGenerator()
@@ -91,7 +74,7 @@ print(case.model_dump_json(indent=2))
 
 ## 🧬 Clinical & Regulatory Data Model (BFC / E2B Compliant)
 
-`vigilforms-data` aligns with the **BFC (Backward and Forward Compatibility) Element Mapping v2.02** specification covering **CIOMS I**, **FDA Form 3500A (MedWatch)**, and **ICH E2B (R2/R3)**:
+`raxtik-synth` aligns with the **BFC (Backward and Forward Compatibility) Element Mapping v2.02** specification covering **CIOMS I**, **FDA Form 3500A (MedWatch)**, and **ICH E2B (R2/R3)**:
 
 * **Patient (`Patient`)**: Demographics, explicit **CIOMS Box 2 Initials** (`initials`), death details, and pre-existing conditions (`medical_history`).
 * **Products (`Product`)**: Suspect and concomitant medications, indications, dosage regimens, routes, lot numbers, and therapy dates.
@@ -108,7 +91,7 @@ print(case.model_dump_json(indent=2))
 
 ## ⚡ Integration with `raxtik-etl` (FDA FAERS Data)
 
-`vigilforms-data` can be seeded with real empirical data from **`raxtik-etl`** analytical packages:
+`raxtik-synth` can be seeded with real empirical data from **`raxtik-etl`** analytical packages:
 
 ```python
 # Optional integration with compiled raxtik-etl packages

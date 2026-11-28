@@ -1,8 +1,8 @@
-# VigilForms Data Documentation
+# Raxtik Synth Documentation
 
-Welcome to the `vigilforms-data` documentation site.
+Welcome to the `raxtik-synth` documentation site.
 
-`vigilforms-data` is a utility package designed to generate realistic, synthetic adverse event reporting datasets for use in testing layout generators and training NLP/OCR classification models.
+`raxtik-synth` is a utility package designed to generate realistic, synthetic adverse event reporting datasets for use in testing layout generators and training NLP/OCR classification models.
 
 ```{toctree}
 :maxdepth: 2
@@ -36,13 +36,13 @@ To install the package directly:
 pip install .
 ```
 
-*Note: Both installation methods require a C compiler (GCC, Clang, or MSVC) installed on your system to build the Cython extensions.*
+*Note: Requires Python 3.10 or higher.*
 
 ---
 
 ## 📊 Batch Configuration Support
 
-`vigilforms-data` supports generating records in batch using configuration files in **JSON**, **XML**, **YAML**, **CSV**, or **Excel** formats.
+`raxtik-synth` supports generating records in batch using configuration files in **JSON**, **XML**, **YAML**, **CSV**, or **Excel** formats.
 
 ### Config Files & Samples
 
@@ -54,7 +54,7 @@ You can download or reference sample configuration files:
 ### Programmatic Usage
 
 ```python
-from vigilforms_data.generators import PatientGenerator
+from raxtik_synth.generators import PatientGenerator
 
 # Generate from a CSV batch file
 patients_from_csv = PatientGenerator.generate_from_csv(
@@ -89,7 +89,7 @@ Below is a reference of common country/locale codes:
 
 ### Example Configuration:
 ```python
-from vigilforms_data.generators import PatientGenerator, PatientGenConfig
+from raxtik_synth.generators import PatientGenerator, PatientGenConfig
 
 # Configure for Indian demographics
 config = PatientGenConfig(locale="en_IN")

@@ -1,7 +1,7 @@
 import pytest
 
-from vigilforms_data.generators.patient import PatientGenConfig, PatientGenerator
-from vigilforms_data.models.patient import Patient
+from raxtik_synth.generators.patient import PatientGenConfig, PatientGenerator
+from raxtik_synth.models.patient import Patient
 
 
 def test_patient_generator_defaults() -> None:
@@ -101,7 +101,7 @@ def test_field_and_pattern_masking() -> None:
 
 
 def test_patient_generator_exceptions() -> None:
-    from vigilforms_data.generators.patient import PatientGenerationError
+    from raxtik_synth.generators.patient import PatientGenerationError
 
     generator = PatientGenerator()
 
@@ -150,7 +150,7 @@ def test_generator_edge_cases() -> None:
     import random
     import unittest.mock
 
-    from vigilforms_data.generators.patient import (
+    from raxtik_synth.generators.patient import (
         PatientGenConfig,
         PatientGenerationError,
         PatientGenerator,

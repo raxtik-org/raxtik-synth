@@ -1,20 +1,20 @@
-"""Sphinx configuration file for vigilforms-data documentation."""
+"""Sphinx configuration file for raxtik-synth documentation."""
 
 import sys
 from pathlib import Path
 
-# Add project src directory to sys.path so autodoc can find vigilforms_data
+# Add project src directory to sys.path so autodoc can find raxtik_synth
 SRC_DIR = Path(__file__).resolve().parent.parent / "src"
 sys.path.insert(0, str(SRC_DIR))
 
-import vigilforms_data  # noqa: E402
+import raxtik_synth  # noqa: E402
 
 # Project information
-project = "vigilforms-data"
+project = "raxtik-synth"
 copyright = "2026, Raxtik Team"
 author = "Prateek Dagar"
-release = vigilforms_data.__version__
-version = vigilforms_data.__version__
+release = raxtik_synth.__version__
+version = raxtik_synth.__version__
 
 # General configuration
 extensions = [
@@ -89,7 +89,7 @@ napoleon_google_docstring = True
 napoleon_numpy_docstring = True
 
 # Nitpicky ignore patterns: strictly for external third-party libraries & stdlib types
-# (All internal vigilforms_data classes are fully documented and resolved)
+# (All internal raxtik_synth classes are fully documented and resolved)
 nitpick_ignore_regex = [
     (r"py:class", r"pathlib\..*"),
     (r"py:class", r"abc\..*"),

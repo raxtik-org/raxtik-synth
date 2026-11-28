@@ -3,9 +3,9 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from vigilforms_data.generators import CaseGenerator
-from vigilforms_data.generators.base import BaseGenerator, BaseLookupSource
-from vigilforms_data.models import AdverseEventCase
+from raxtik_synth.generators import CaseGenerator
+from raxtik_synth.generators.base import BaseGenerator, BaseLookupSource
+from raxtik_synth.models import AdverseEventCase
 
 
 def test_case_generation() -> None:
@@ -54,7 +54,7 @@ def test_register_custom_section() -> None:
 
 
 def test_drug_config_overrides() -> None:
-    from vigilforms_data.generators import DrugGenConfig, ProductGenerator
+    from raxtik_synth.generators import DrugGenConfig, ProductGenerator
 
     custom_pool = [("CustomDrug", "50mg", "Oral", "CustomIndication")]
     config = DrugGenConfig(suspect_pool=custom_pool)
@@ -72,7 +72,7 @@ def test_drug_config_overrides() -> None:
 
 
 def test_event_config_overrides() -> None:
-    from vigilforms_data.generators import EventGenConfig, ReactionGenerator
+    from raxtik_synth.generators import EventGenConfig, ReactionGenerator
 
     custom_pool = [("PT", "Outcome", "Verbatim", "LLT", "LLT_C", "PT_C")]
     config = EventGenConfig(
@@ -96,7 +96,7 @@ def test_event_config_overrides() -> None:
 def test_custom_sqlite_lookup_source(tmp_path: Path) -> None:
     import sqlite3
 
-    from vigilforms_data.generators import (
+    from raxtik_synth.generators import (
         DrugGenConfig,
         ProductGenerator,
     )
@@ -150,8 +150,8 @@ def test_custom_sqlite_lookup_source(tmp_path: Path) -> None:
 
 
 def test_narrative_config_overrides() -> None:
-    from vigilforms_data.generators import NarrativeGenConfig, NarrativeGenerator
-    from vigilforms_data.models import Patient, Product, Reaction
+    from raxtik_synth.generators import NarrativeGenConfig, NarrativeGenerator
+    from raxtik_synth.models import Patient, Product, Reaction
 
     custom_templates = ["Patient: {age} {gender}. Suspect: {suspect_drugs}."]
     config = NarrativeGenConfig(templates=custom_templates)
@@ -183,7 +183,7 @@ def test_narrative_config_overrides() -> None:
 
 
 def test_case_country_resolution_and_formatting() -> None:
-    from vigilforms_data.generators import (
+    from raxtik_synth.generators import (
         CaseGenerator,
         PatientGenConfig,
         PatientGenerator,

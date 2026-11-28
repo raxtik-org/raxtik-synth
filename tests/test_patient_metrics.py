@@ -1,4 +1,4 @@
-from vigilforms_data.generators.patient import PatientGenConfig, PatientGenerator
+from raxtik_synth.generators.patient import PatientGenConfig, PatientGenerator
 
 
 def test_height_and_weight_units_metric() -> None:

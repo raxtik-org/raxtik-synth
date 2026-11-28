@@ -8,9 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - 2026-07-21
 
 ### Added
-- Initial project structure mirroring `vigilforms`.
+- Initial project structure.
 - Basic Pydantic models for Patient, Product, Reaction, and AdverseEventCase.
 - Initial clinical CaseGenerator with Faker integration.
-- CLI entrypoint (`vigilforms-data`) for dataset generation.
+- CLI entrypoint (`raxtik-synth`) for dataset generation.
 - Quality assurance tools configuration (Ruff, MyPy, Black, Pytest, Makefile, .gitignore).
 - CI/CD workflow for automated test runs on push/PR.

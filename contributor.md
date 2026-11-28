@@ -1,6 +1,6 @@
 # Contributors
 
-Thanks to all the people who contribute to VigilForms Data!
+Thanks to all the people who contribute to Raxtik Synth!
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- ALL-CONTRIBUTORS-LIST:END -->

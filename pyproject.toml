@@ -1,5 +1,5 @@
 [project]
-name = "vigilforms-data"
+name = "raxtik-synth"
 version = "0.1.0"
 description = "A synthetic pharmacovigilance data generator for CIOMS, MedWatch, and other regulatory forms."
 readme = "README.md"
@@ -33,7 +33,7 @@ dependencies = [
 ]
 
 [project.scripts]
-vigilforms-data = "vigilforms_data.cli:main"
+raxtik-synth = "raxtik_synth.cli:main"
 
 [dependency-groups]
 dev = [
@@ -87,11 +87,11 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-addopts = "-ra -q --cov=src/vigilforms_data"
+addopts = "-ra -q --cov=src/raxtik_synth"
 testpaths = [
     "tests",
 ]
 
 [tool.pyright]
-venvPath = "/Users/prateekdagar/workspace/vigilforms-org/vigilforms-data"
-venv = "vigilforms_data_env"
+venvPath = "/Users/prateekdagar/workspace/raxtik-org/raxtik-synth"
+venv = "raxtik_synth_env"

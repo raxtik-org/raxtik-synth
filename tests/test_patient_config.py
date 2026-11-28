@@ -5,7 +5,7 @@ from typing import cast
 import pandas as pd
 import pytest
 
-from vigilforms_data.generators.patient import PatientGenConfig, PatientGenConfigError
+from raxtik_synth.generators.patient import PatientGenConfig, PatientGenConfigError
 
 
 def test_config_file_loaders(tmp_path: Path) -> None:

@@ -1,6 +1,6 @@
 # FAERS Data-Driven Generation Guide
 
-This guide explains how `vigilforms-data` connects with **`raxtik-etl`** to synthesize realistic pharmacovigilance cases grounded in real-world clinical safety data (FDA FAERS).
+This guide explains how `raxtik-synth` connects with **`raxtik-etl`** to synthesize realistic pharmacovigilance cases grounded in real-world clinical safety data (FDA FAERS).
 
 ---
 
@@ -8,7 +8,7 @@ This guide explains how `vigilforms-data` connects with **`raxtik-etl`** to synt
 
 Synthetic data generated purely with random permutations lacks real-world clinical relationships (e.g., true drug-event co-occurrences, realistic dosing regimens, patient age distributions, and dechallenge/rechallenge patterns).
 
-By pairing `vigilforms-data` with precompiled analytical packages from `raxtik-etl`, you can:
+By pairing `raxtik-synth` with precompiled analytical packages from `raxtik-etl`, you can:
 - Query hundreds of thousands of authoritative FDA cases in **< 50 milliseconds**.
 - Sample real suspect drugs (`role_code = 'PS'`) with authentic verbatim doses and routes.
 - Retrieve true correlated MedDRA Preferred Terms and regulatory seriousness outcomes.
@@ -22,8 +22,8 @@ By pairing `vigilforms-data` with precompiled analytical packages from `raxtik-e
 import os
 import json
 from raxtik_etl import FAERS
-from vigilforms_data.generators import PatientGenerator
-from vigilforms_data.models import (
+from raxtik_synth.generators import PatientGenerator
+from raxtik_synth.models import (
     AdverseEventCase,
     Product,
     Reaction,
@@ -104,4 +104,4 @@ print(json.dumps(case.model_dump(exclude_none=True), indent=2))
 
 For complete step-by-step performance benchmarks (DuckDB connection latency, multi-table joins, case synthesis, and JSON serialization), explore:
 
-* [`notebooks/raxtik_faers_integration_demo.ipynb`](https://github.com/VigilForms/vigilforms-data/blob/dev/notebooks/raxtik_faers_integration_demo.ipynb)
+* [`notebooks/raxtik_faers_integration_demo.ipynb`](https://github.com/raxtik-org/raxtik-synth/blob/main/notebooks/raxtik_faers_integration_demo.ipynb)

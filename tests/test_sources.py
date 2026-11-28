@@ -3,16 +3,16 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from vigilforms_data.generators.case import CaseGenerator
-from vigilforms_data.models.case import AdverseEventCase
-from vigilforms_data.models.drug import Product
-from vigilforms_data.models.event import Reaction, SeriousnessCriteria
-from vigilforms_data.sources.base import (
+from raxtik_synth.generators.case import CaseGenerator
+from raxtik_synth.models.case import AdverseEventCase
+from raxtik_synth.models.drug import Product
+from raxtik_synth.models.event import Reaction, SeriousnessCriteria
+from raxtik_synth.sources.base import (
     BaseCaseSource,
     CaseSourceType,
     register_case_source,
 )
-from vigilforms_data.sources.faers import ETLLookupSource, FAERSSource
+from raxtik_synth.sources.faers import ETLLookupSource, FAERSSource
 
 
 class DummySource(BaseCaseSource):
@@ -41,7 +41,7 @@ class DummySource(BaseCaseSource):
         ], SeriousnessCriteria(other_serious=False)
 
     def generate_case(self, **kwargs: Any) -> AdverseEventCase:
-        from vigilforms_data.generators.case import CaseGenerator
+        from raxtik_synth.generators.case import CaseGenerator
 
         return CaseGenerator().generate_case()
 
