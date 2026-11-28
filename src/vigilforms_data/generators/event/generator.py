@@ -64,8 +64,12 @@ class ReactionGenerator(BaseGenerator):
                     end_date=end_date,
                     duration=duration,
                     outcome=outcome,
-                    abated_after_stopping=random.choice(["Yes", "No", "N/A"]),
-                    reappeared_after_restart=random.choice(["Yes", "No", "N/A"]),
+                    abated_after_stopping=random.choice(
+                        self.config.dechallenge_options
+                    ),
+                    reappeared_after_restart=random.choice(
+                        self.config.rechallenge_options
+                    ),
                     reported_reaction=reported_reaction,
                     **meddra_fields,
                 )

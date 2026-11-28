@@ -26,3 +26,33 @@ class ReporterGenConfig(BaseModel):
         le=1.0,
         description="Probability of generating more than one reporter",
     )
+    primary_occupations: list[str] = Field(
+        default_factory=lambda: [
+            "Physician",
+            "Specialist",
+            "Hospital Doctor",
+            "Pharmacist",
+        ],
+        description="Pool of occupations for primary reporters",
+    )
+    secondary_occupations: list[str] = Field(
+        default_factory=lambda: [
+            "Pharmacist",
+            "Nurse",
+            "Consumer",
+            "Legal Representative",
+        ],
+        description="Pool of occupations for secondary reporters",
+    )
+    report_sources: list[str] = Field(
+        default_factory=lambda: ["Study", "Spontaneous", "Regulatory Authority"],
+        description="Allowed report sources (Study, Spontaneous, Regulatory Authority)",
+    )
+    report_types: list[str] = Field(
+        default_factory=lambda: ["Initial", "Followup"],
+        description="Allowed report types (Initial, Followup)",
+    )
+    manufacturer_name: str | None = Field(
+        default=None,
+        description="Optional fixed manufacturer/marketing authorization holder name",
+    )

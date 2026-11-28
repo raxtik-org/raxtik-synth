@@ -54,9 +54,7 @@ class ProductGenerator(BaseGenerator):
                 else None
             )
 
-            action_taken = random.choice(
-                ["Drug withdrawn", "Dose reduced", "Dose not changed", "Unknown"]
-            )
+            action_taken = random.choice(self.config.action_taken_pool)
 
             products.append(
                 Product(

@@ -82,6 +82,16 @@ class DrugGenConfig(BaseModel):
         ]
     )
 
+    action_taken_pool: list[str] = Field(
+        default_factory=lambda: [
+            "Drug withdrawn",
+            "Dose reduced",
+            "Dose not changed",
+            "Unknown",
+        ],
+        description="Allowed options for action taken with the drug (ICH E2B G.k.8)",
+    )
+
     # Prevent pydantic from raising error on arbitrary classes like BaseLookupSource
     model_config = {"arbitrary_types_allowed": True}
 

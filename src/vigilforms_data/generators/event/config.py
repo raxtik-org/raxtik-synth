@@ -92,6 +92,15 @@ class EventGenConfig(BaseModel):
         description="If True, includes reported_reaction (raw text) alongside coded terms",
     )
 
+    dechallenge_options: list[str] = Field(
+        default_factory=lambda: ["Yes", "No", "N/A"],
+        description="Allowed options for adverse reaction dechallenge outcome",
+    )
+    rechallenge_options: list[str] = Field(
+        default_factory=lambda: ["Yes", "No", "N/A"],
+        description="Allowed options for adverse reaction rechallenge outcome",
+    )
+
     # Prevent pydantic from raising error on arbitrary classes like BaseLookupSource
     model_config = {"arbitrary_types_allowed": True}
 

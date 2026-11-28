@@ -36,14 +36,10 @@ class ReporterGenerator(BaseGenerator):
         """Generate a single reporter record."""
         if is_primary:
             # Primary reporter is typically an HCP or Specialist
-            occupation = random.choice(
-                ["Physician", "Specialist", "Hospital Doctor", "Pharmacist"]
-            )
+            occupation = random.choice(self.config.primary_occupations)
         else:
             # Secondary/Follow-up reporters can be other HCPs, consumers, or nurses
-            occupation = random.choice(
-                ["Pharmacist", "Nurse", "Consumer", "Legal Representative"]
-            )
+            occupation = random.choice(self.config.secondary_occupations)
 
         is_hp = occupation != "Consumer" and occupation != "Legal Representative"
 
@@ -69,25 +65,46 @@ class ReporterGenerator(BaseGenerator):
 class ManufacturerGenerator(BaseGenerator):
     """Generates drug safety department case tracking details."""
 
-    def generate(self, **kwargs: Any) -> Manufacturer:
-        company = random.choice(
-            ["Global Pharma Corp", "Biomed Solutions", "HealthPharma Inc"]
-        )
-        ctrl_num = f"{fake.random_int(10, 99)}US{fake.random_int(100000, 999999)}"
+    default_config = ReporterGenConfig()
 
-        date_received_dt = fake.date_this_year()
+    def __init__(self, config: ReporterGenConfig | None = None) -> None:
+        self.config = config or self.default_config
+        self.fake = Faker(self.config.locale) if self.config.locale else fake
+
+    def generate(self, **kwargs: Any) -> Manufacturer:
+        custom_company = kwargs.get("manufacturer_name") or getattr(
+            self.config, "manufacturer_name", None
+        )
+        if custom_company:
+            company = str(custom_company)
+        else:
+            suffix = random.choice(
+                [
+                    "Pharma",
+                    "Therapeutics",
+                    "Laboratories",
+                    "Biotech",
+                    "Biosciences",
+                    "Pharmaceuticals",
+                ]
+            )
+            company = f"{self.fake.company()} {suffix}"
+
+        ctrl_num = (
+            f"{self.fake.random_int(10, 99)}US{self.fake.random_int(100000, 999999)}"
+        )
+
+        date_received_dt = self.fake.date_this_year()
         date_received = date_received_dt.isoformat()
-        date_report = fake.date_between(start_date=date_received_dt).isoformat()
+        date_report = self.fake.date_between(start_date=date_received_dt).isoformat()
 
         return Manufacturer(
             manufacturer_name=company,
-            address=fake.address().replace("\n", ", "),
+            address=self.fake.address().replace("\n", ", "),
             mfr_control_number=ctrl_num,
             date_received=date_received,
             date_of_report=date_report,
-            report_source=random.choice(
-                ["Study", "Spontaneous", "Regulatory Authority"]
-            ),
-            report_type=random.choice(["Initial", "Followup"]),
+            report_source=random.choice(self.config.report_sources),
+            report_type=random.choice(self.config.report_types),
             remarks="Medically Confirmed Case.",
         )
