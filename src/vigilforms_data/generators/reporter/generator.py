@@ -70,7 +70,9 @@ class ManufacturerGenerator(BaseGenerator):
     """Generates drug safety department case tracking details."""
 
     def generate(self, **kwargs: Any) -> Manufacturer:
-        company = random.choice(["ABCDEF Corp", "Biomed Solutions", "HealthPharma Inc"])
+        company = random.choice(
+            ["Global Pharma Corp", "Biomed Solutions", "HealthPharma Inc"]
+        )
         ctrl_num = f"{fake.random_int(10, 99)}US{fake.random_int(100000, 999999)}"
 
         date_received_dt = fake.date_this_year()

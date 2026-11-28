@@ -29,7 +29,7 @@ dependencies = [
     "pyyaml>=6.0.1",
     "openpyxl>=3.1.5",
     "pycountry>=24.6.1",
-    "raxtik-source-faers>=0.1.0; python_version>='3.11'",
+    "raxtik-etl>=0.1.0; python_version>='3.11'",
 ]
 
 [project.scripts]
@@ -47,7 +47,6 @@ dev = [
     "tox-uv>=1.11.0",
     "pandas-stubs>=2.0.0",
     "types-PyYAML>=6.0.1",
-    "Cython>=3.0.10",
     "setuptools>=70.0.0",
 ]
 docs = [
@@ -60,7 +59,7 @@ docs = [
 ]
 
 [build-system]
-requires = ["setuptools>=61.0.0", "Cython"]
+requires = ["setuptools>=61.0.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.ruff]
@@ -80,6 +79,10 @@ warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["raxtik_source_faers.*"]
+ignore_missing_imports = true
 
 
 [tool.pytest.ini_options]
