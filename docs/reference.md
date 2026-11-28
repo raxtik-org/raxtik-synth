@@ -32,6 +32,11 @@ This page provides the API reference for `vigilforms-data` generators and data m
 ### Case Data Sources (Real-World ETL & Synthetic)
 
 ```{eval-rst}
+.. autoclass:: vigilforms_data.sources.base.CaseSourceType
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. autoclass:: vigilforms_data.sources.base.BaseCaseSource
    :members:
    :undoc-members:
@@ -66,6 +71,58 @@ This page provides the API reference for `vigilforms-data` generators and data m
    :show-inheritance:
 
 .. autoclass:: vigilforms_data.generators.event.EventGenConfig
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. autoclass:: vigilforms_data.generators.event.SeriousnessGenerator
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+### Drug & Product Generator
+
+```{eval-rst}
+.. autoclass:: vigilforms_data.generators.drug.ProductGenerator
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. autoclass:: vigilforms_data.generators.drug.DrugGenConfig
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+### Reporter & Manufacturer Generator
+
+```{eval-rst}
+.. autoclass:: vigilforms_data.generators.reporter.generator.ReporterGenerator
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. autoclass:: vigilforms_data.generators.reporter.ReporterGenConfig
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. autoclass:: vigilforms_data.generators.reporter.ManufacturerGenerator
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+### Narrative Generator
+
+```{eval-rst}
+.. autoclass:: vigilforms_data.generators.narrative.generator.NarrativeGenerator
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. autoclass:: vigilforms_data.generators.narrative.NarrativeGenConfig
    :members:
    :undoc-members:
    :show-inheritance:

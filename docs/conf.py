@@ -93,6 +93,8 @@ napoleon_numpy_docstring = True
 nitpick_ignore_regex = [
     (r"py:class", r"pathlib\..*"),
     (r"py:class", r"abc\..*"),
+    (r"py:class", r"collections\.abc\..*"),
+    (r"py:class", r"enum\..*"),
     (r"py:class", r"typing\..*"),
     (r"py:data", r"typing\..*"),
     (r"py:class", r"pydantic\..*"),
