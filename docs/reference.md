@@ -29,6 +29,20 @@ This page provides the API reference for `vigilforms-data` generators and data m
    :show-inheritance:
 ```
 
+### Case Data Sources (Real-World ETL & Synthetic)
+
+```{eval-rst}
+.. autoclass:: vigilforms_data.sources.base.BaseCaseSource
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. autoclass:: vigilforms_data.sources.faers.FAERSSource
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
 ### Patient Generator & Configuration
 
 ```{eval-rst}

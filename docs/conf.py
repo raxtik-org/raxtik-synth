@@ -91,6 +91,7 @@ napoleon_numpy_docstring = True
 # Nitpicky ignore patterns: strictly for external third-party libraries & stdlib types
 # (All internal vigilforms_data classes are fully documented and resolved)
 nitpick_ignore_regex = [
+    (r"py:class", r"pathlib\..*"),
     (r"py:class", r"abc\..*"),
     (r"py:class", r"typing\..*"),
     (r"py:data", r"typing\..*"),

@@ -1,4 +1,5 @@
 import random
+from pathlib import Path
 from typing import Any, Literal
 
 from faker import Faker
@@ -10,23 +11,61 @@ from vigilforms_data.generators.narrative import NarrativeGenerator
 from vigilforms_data.generators.patient import PatientGenerator
 from vigilforms_data.generators.reporter import ManufacturerGenerator, ReporterGenerator
 from vigilforms_data.models.case import AdverseEventCase
+from vigilforms_data.sources.base import BaseCaseSource
 
 
 class CaseGenerator:
-    """Orchestrates case generation using a dynamic registry of sub-generators."""
+    """Orchestrates case generation using a dynamic registry of sub-generators
+
+    or real-world data sources (such as FDA FAERS via raxtik-etl).
+    """
 
     def __init__(
         self,
+        source: str | BaseCaseSource = "synthetic",
+        period: str | None = None,
+        package_dir: str | Path | None = None,
+        enrich_pii: bool = True,
         seed: int | None = None,
         reporter_country_format: Literal["name", "iso2", "iso3"] = "name",
         event_country_format: Literal["name", "iso2", "iso3"] = "name",
+        **source_kwargs: Any,
     ) -> None:
         if seed is not None:
             random.seed(seed)
             fake.seed_instance(seed)
 
+        self.source_type = source
         self.reporter_country_format = reporter_country_format
         self.event_country_format = event_country_format
+        self._source_instance: BaseCaseSource | None = None
+
+        if isinstance(source, BaseCaseSource):
+            self._source_instance = source
+        elif isinstance(source, str) and source.lower() == "faers":
+            from vigilforms_data.sources.faers import FAERSSource
+
+            self._source_instance = FAERSSource(
+                period=period or "2004Q1",
+                package_dir=package_dir,
+                enrich_pii=enrich_pii,
+                **source_kwargs,
+            )
+        elif isinstance(source, str) and source.lower() != "synthetic":
+            # Check for general raxtik-etl dataset source (e.g. vaers, maude)
+            try:
+                from vigilforms_data.sources.faers import FAERSSource
+
+                self._source_instance = FAERSSource(
+                    period=period or "2004Q1",
+                    package_dir=package_dir,
+                    enrich_pii=enrich_pii,
+                    **source_kwargs,
+                )
+            except Exception as e:
+                raise ValueError(
+                    f"Unsupported case source: '{source}'. Supported: 'synthetic', 'faers'."
+                ) from e
 
         # Default registered generators mapping directly to AdverseEventCase fields
         self._generators: dict[str, BaseGenerator] = {
@@ -47,8 +86,11 @@ class CaseGenerator:
         """Exclude a section from being generated."""
         self._generators.pop(name, None)
 
-    def generate_case(self) -> AdverseEventCase:
-        """Generate an adverse event case by running active sub-generators."""
+    def generate_case(self, **kwargs: Any) -> AdverseEventCase:
+        """Generate an adverse event case by running active sub-generators or source."""
+        if self._source_instance is not None:
+            return self._source_instance.generate_case(**kwargs)
+
         case_data: dict[str, Any] = {
             "case_id": f"CASE-{fake.random_int(min=100000, max=999999)}"
         }
