@@ -38,6 +38,8 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering :: Medical Science Apps.",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Software Development :: Libraries :: Python Modules",
@@ -65,6 +67,7 @@ Documentation = "https://raxtik-synth.readthedocs.io/"
 Repository = "https://github.com/raxtik-org/raxtik-synth.git"
 Issues = "https://github.com/raxtik-org/raxtik-synth/issues"
 Changelog = "https://github.com/raxtik-org/raxtik-synth/blob/main/CHANGELOG.md"
+"Author Profile" = "https://github.com/prateek-dagar"
 
 [project.scripts]
 raxtik-synth = "raxtik_synth.cli:main"
