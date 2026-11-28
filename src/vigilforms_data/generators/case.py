@@ -35,7 +35,7 @@ class CaseGenerator:
             "reactions": ReactionGenerator(),
             "seriousness": SeriousnessGenerator(),
             "narrative": NarrativeGenerator(),
-            "reporter": ReporterGenerator(),
+            "reporters": ReporterGenerator(),
             "manufacturer": ManufacturerGenerator(),
         }
 
@@ -75,7 +75,7 @@ class CaseGenerator:
                 locale = str(raw_locale)
 
         # Configure reporter generator with active country format and locale
-        reporter_gen = self._generators.get("reporter")
+        reporter_gen = self._generators.get("reporters")
         if isinstance(reporter_gen, ReporterGenerator):
             # Update settings on config
             reporter_gen.config.country_format = self.reporter_country_format

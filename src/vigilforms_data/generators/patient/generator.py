@@ -48,9 +48,9 @@ class PatientGenerator(BaseGenerator):
         # Gender
         gender = self._generate_gender(config, kwargs)
 
-        # 2. Names
-        salutation, first_name, middle_name, last_name, full_name = (
-            self._generate_names(config, is_baby, gender, kwargs)
+        # 2. Names & Initials
+        salutation, first_name, middle_name, last_name, full_name, initials = (
+            self._generate_names(config, is_baby, gender, age, age_unit, kwargs)
         )
 
         # 3. Patient ID
@@ -70,9 +70,26 @@ class PatientGenerator(BaseGenerator):
         # 5. Death Details
         death_details = self._generate_death_details(config, kwargs)
 
+        # Date of Birth (DOB)
+        dob = kwargs.get("dob")
+        if not dob and age is not None:
+            if age_unit == "Years":
+                birth_year = max(1900, 2024 - int(age))
+                month = self.fake.random_int(min=1, max=12)
+                day = self.fake.random_int(min=1, max=28)
+                dob = f"{birth_year}-{month:02d}-{day:02d}"
+            elif age_unit == "Months":
+                birth_year = 2024
+                month = max(1, 12 - min(int(age), 11))
+                day = self.fake.random_int(min=1, max=28)
+                dob = f"{birth_year}-{month:02d}-{day:02d}"
+            elif age_unit == "Days":
+                dob = "2024-01-01"
+
         # Construct Patient
         patient = Patient(
             patient_id=patient_id,
+            initials=initials,
             salutation=salutation,
             first_name=first_name,
             middle_name=middle_name,
@@ -80,6 +97,7 @@ class PatientGenerator(BaseGenerator):
             full_name=full_name,
             age=age,
             age_unit=age_unit,
+            dob=dob,
             gender=gender,
             weight=weight,
             weight_unit=weight_unit,
@@ -109,16 +127,10 @@ class PatientGenerator(BaseGenerator):
         config: PatientGenConfig,
         is_baby: bool,
         gender: str | None,
+        age: int | None,
+        age_unit: str | None,
         kwargs: dict[str, Any],
-    ) -> tuple[str | None, str | None, str | None, str | None, str | None]:
-        salutation = None
-        if config.include_salutation and not is_baby:
-            salutation = kwargs.get("salutation") or random.choice(
-                config.salutations_pool
-            )
-        elif kwargs.get("salutation"):
-            salutation = kwargs.get("salutation")
-
+    ) -> tuple[str | None, str | None, str | None, str | None, str | None, str | None]:
         gender_lower = (gender or "").lower()
         is_female = gender_lower == "f" or any(
             x in gender_lower
@@ -127,6 +139,42 @@ class PatientGenerator(BaseGenerator):
         is_male = gender_lower == "m" or any(
             x in gender_lower for x in ["male", "hombre", "man", "sr", "mr", "masc"]
         )
+
+        salutation = None
+        if kwargs.get("salutation"):
+            salutation = kwargs.get("salutation")
+        elif config.include_salutation and not is_baby:
+            # Pediatric patients (< 18 years, or months/days) should not have adult titles like Mr./Mrs./Prof.
+            is_child = (age_unit in ["Days", "Months"]) or (
+                age is not None and age < 18
+            )
+
+            if is_child:
+                # Pediatric salutations or None
+                if is_male:
+                    salutation = random.choice(["Master", None])
+                elif is_female:
+                    salutation = random.choice(["Miss", None])
+                else:
+                    salutation = None
+            else:
+                # Adult salutations strictly matching gender
+                if is_male:
+                    male_salutations = [
+                        s
+                        for s in config.salutations_pool
+                        if s in ["Mr.", "Dr.", "Prof."]
+                    ]
+                    salutation = random.choice(male_salutations or ["Mr."])
+                elif is_female:
+                    female_salutations = [
+                        s
+                        for s in config.salutations_pool
+                        if s in ["Mrs.", "Ms.", "Miss", "Dr.", "Prof."]
+                    ]
+                    salutation = random.choice(female_salutations or ["Ms.", "Mrs."])
+                else:
+                    salutation = random.choice(config.salutations_pool)
 
         first_name = None
         if config.include_first_name:
@@ -157,7 +205,16 @@ class PatientGenerator(BaseGenerator):
         name_parts = [salutation, first_name, middle_name, last_name]
         full_name = " ".join([p for p in name_parts if p is not None]) or None
 
-        return salutation, first_name, middle_name, last_name, full_name
+        # Initials (D.1: e.g. J.D. or J.M.)
+        initials = None
+        if first_name and last_name:
+            initials = f"{first_name[0].upper()}.{last_name[0].upper()}."
+        elif first_name:
+            initials = f"{first_name[0].upper()}."
+        elif last_name:
+            initials = f"{last_name[0].upper()}."
+
+        return salutation, first_name, middle_name, last_name, full_name, initials
 
     def _generate_id(
         self, config: PatientGenConfig, kwargs: dict[str, Any]

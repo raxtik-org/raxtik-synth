@@ -4,14 +4,28 @@ Welcome to the `vigilforms-data` documentation site.
 
 `vigilforms-data` is a utility package designed to generate realistic, synthetic adverse event reporting datasets for use in testing layout generators and training NLP/OCR classification models.
 
+```{toctree}
+:maxdepth: 2
+:caption: Guides & Usage
+
+guides/faers_generation
+```
+
+```{toctree}
+:maxdepth: 2
+:caption: API Reference
+
+reference
+```
+
+---
+
 ## 📦 Installation
 
-### Using Poetry
-
-To install dependencies and compile the extensions:
+### Using uv
 
 ```bash
-poetry install
+uv pip install -e .
 ```
 
 ### Using pip
@@ -23,6 +37,8 @@ pip install .
 ```
 
 *Note: Both installation methods require a C compiler (GCC, Clang, or MSVC) installed on your system to build the Cython extensions.*
+
+---
 
 ## 📊 Batch Configuration Support
 
@@ -50,6 +66,8 @@ patients_from_excel = PatientGenerator.generate_from_excel(
     "docs/samples/sample_config.xlsx", sheet_name="patient"
 )
 ```
+
+---
 
 ## 🌍 Multilingual & Country-Specific Demographics
 

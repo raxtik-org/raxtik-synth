@@ -12,6 +12,9 @@ class Reporter(BaseModel):
     is_health_professional: bool = Field(
         True, description="True if reporter is a healthcare professional"
     )
+    is_primary: bool = Field(
+        True, description="True if this is the primary reporter (C.2.r Primary Source)"
+    )
     disclose_identity: bool = Field(
         True, description="True if reporter agrees to share identity with manufacturer"
     )

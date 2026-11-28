@@ -24,10 +24,10 @@ def test_case_generation() -> None:
 
 def test_exclude_section() -> None:
     generator = CaseGenerator(seed=42)
-    generator.exclude_section("reporter")
+    generator.exclude_section("reporters")
 
     case = generator.generate_case()
-    assert case.reporter is None
+    assert case.reporters is None
     assert case.patient is not None  # Other sections remain untouched
 
 
@@ -200,5 +200,6 @@ def test_case_country_resolution_and_formatting() -> None:
     case = generator.generate_case()
 
     assert case.event_country == "IND"
-    assert case.reporter is not None
-    assert case.reporter.reporter_country == "India"
+    assert case.reporters is not None
+    assert len(case.reporters) > 0
+    assert case.reporters[0].reporter_country == "India"
