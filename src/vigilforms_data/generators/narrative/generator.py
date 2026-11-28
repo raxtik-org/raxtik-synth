@@ -28,7 +28,7 @@ class NarrativeGenerator(BaseGenerator):
             ("Migraine", "Historical Condition"),
         ]
 
-        history_items = []
+        history_items: list[MedicalHistoryItem] = []
         num_history = random.randint(1, 2)
         selected_history = random.sample(history_pool, k=num_history)
 
