@@ -32,7 +32,7 @@ class ProductGenerator(BaseGenerator):
             self.concomitant_source = InMemoryLookupSource(self.config.concomitant_pool)
 
     def generate(self, **kwargs: Any) -> list[Product]:
-        products = []
+        products: list[Product] = []
 
         # 1. Generate suspect drug(s)
         num_suspects = random.randint(1, 2)

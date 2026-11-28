@@ -28,7 +28,7 @@ class ReactionGenerator(BaseGenerator):
         num_reactions = random.randint(1, 3)
         selected = self.reactions_source.get_sample(num_reactions)
 
-        reactions = []
+        reactions: list[Reaction] = []
         for pt_name, outcome, verbatim, llt_name, llt_code, pt_code in selected:
             onset_dt = fake.date_this_year()
             onset_date = onset_dt.isoformat()
@@ -48,7 +48,7 @@ class ReactionGenerator(BaseGenerator):
                 verbatim if self.config.include_reported_reaction else None
             )
 
-            meddra_fields = {}
+            meddra_fields: dict[str, Any] = {}
             if self.config.include_meddra_codes:
                 meddra_fields = {
                     "llt_code": llt_code,

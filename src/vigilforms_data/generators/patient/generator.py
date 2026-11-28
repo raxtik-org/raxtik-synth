@@ -471,7 +471,7 @@ class PatientGenerator(BaseGenerator):
 
         configurations.
         """
-        patients = []
+        patients: list[Patient] = []
         for _, row in df.iterrows():
             # Convert keys to str to satisfy mypy's dict[str, Any] requirement
             row_dict = {str(k): v for k, v in row.to_dict().items()}
@@ -482,8 +482,8 @@ class PatientGenerator(BaseGenerator):
             cleaned_config = parse_config_row(row_dict)
 
             # Separate config settings from generation kwargs
-            config_data = {}
-            gen_kwargs = {}
+            config_data: dict[str, Any] = {}
+            gen_kwargs: dict[str, Any] = {}
             config_fields = PatientGenConfig.model_fields
             for k, v in cleaned_config.items():
                 if k in config_fields:
