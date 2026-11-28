@@ -75,7 +75,7 @@ Alternatively, you can install the package directly via `pip`:
 
 ---
 
-## 🚀 Basic Usage (Concept)
+## 🚀 Basic Usage
 
 ```python
 from vigilforms_data.generators import CaseGenerator
@@ -86,6 +86,43 @@ case = generator.generate_case()
 
 print(case.model_dump_json(indent=2))
 ```
+
+---
+
+## 🧬 Clinical & Regulatory Data Model (BFC / E2B Compliant)
+
+`vigilforms-data` aligns with the **BFC (Backward and Forward Compatibility) Element Mapping v2.02** specification covering **CIOMS I**, **FDA Form 3500A (MedWatch)**, and **ICH E2B (R2/R3)**:
+
+* **Patient (`Patient`)**: Demographics, explicit **CIOMS Box 2 Initials** (`initials`), death details, and pre-existing conditions (`medical_history`).
+* **Products (`Product`)**: Suspect and concomitant medications, indications, dosage regimens, routes, lot numbers, and therapy dates.
+* **Reactions (`Reaction` & `SeriousnessCriteria`)**: MedDRA Preferred Terms (PT), Lower Level Terms (LLT), onset dates, dechallenge/rechallenge outcomes, and ICH seriousness criteria.
+* **Laboratory Investigations (`LabTest`)**: CIOMS Box 12 / E2B Section F.r test results, reference ranges (`normal_low`, `normal_high`), units, and clinical comments.
+* **Clinical Context**:
+  * **`ParentInfo`** (Section D.10): For parent-child / in-utero exposure reports.
+  * **`StudyInfo`** (Section C.5): Clinical study protocols, phases, and sponsor numbers.
+  * **`DeviceDetails`** (Section G.k): Medical devices and drug-device combination products.
+  * **`CausalityAssessment`** (Section G.k.9.i.2.r): Drug-event causality determinations (e.g. WHO-UMC).
+* **Clinical Narrative (`CaseNarrative`)**: Unstructured case narrative text and structured medical history items (`MedicalHistoryItem` for CIOMS Box 13).
+
+---
+
+## ⚡ Integration with `raxtik-etl` (FDA FAERS Data)
+
+`vigilforms-data` can be seeded with real empirical data from **`raxtik-etl`** analytical packages:
+
+```python
+# Optional integration with compiled raxtik-etl packages
+try:
+    from raxtik_etl import FAERS
+
+    # Zero-copy query over 865,000+ FDA records in < 50ms
+    # with FAERS("2004Q1", package_dir="path/to/packages") as faers:
+    #     df = faers.query("SELECT * FROM cases LIMIT 100")
+except ImportError:
+    pass
+```
+
+Interactive demonstrations and benchmarks are available in [`notebooks/raxtik_faers_integration_demo.ipynb`](notebooks/raxtik_faers_integration_demo.ipynb).
 
 
 ---

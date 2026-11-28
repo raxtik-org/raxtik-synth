@@ -16,6 +16,8 @@ This document outlines the development plan and future scope for the `vigilforms
 ### 🔌 Phase 2: Next Release (v0.2.0)
 * **Database & Terminology Plugins**:
   - [ ] **Data Source Provider Interface**: Build a plugin interface allowing generators to pull lookups from external databases (SQLite, PostgreSQL, SQL Server).
+  - [ ] **FAERS Data Provider Plugin**: Create a plugin to sample realistic drug-reaction pairs, outcomes, and demographics from pre-processed FAERS seed databases.
+  - [ ] **External ETL Support (`faers-etl`)**: Separate ETL tool/sub-module to ingest and transform raw FDA quarterly ASCII/XML dumps into compact distribution tables.
   - [ ] **Terminology Hooks**: Allow pulling valid codes/terms dynamically (e.g. supporting user-hosted MedDRA, WHO Drug B3/C3 dictionaries, Korea link terms) without package licensing conflicts.
 * **Localization**:
   - [ ] **Multilingual Data Generation**: Expand Faker localization across multiple fields (reporter occupations, medical terms, remarks).

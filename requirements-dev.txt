@@ -1,0 +1,7 @@
+-r requirements-tests.txt
+-r requirements-docs.txt
+-r requirements-lint.txt
+tox>=4.15.0
+tox-uv>=1.11.0
+Cython>=3.0.10
+setuptools>=70.0.0

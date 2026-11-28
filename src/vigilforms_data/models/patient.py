@@ -1,5 +1,7 @@
 from pydantic import BaseModel, Field
 
+from vigilforms_data.models.narrative import MedicalHistoryItem
+
 
 class DeathDetails(BaseModel):
     cause_of_death: str | None = Field(
@@ -18,6 +20,9 @@ class Patient(BaseModel):
     patient_id: str | None = Field(
         default=None, description="Unique patient identifier (e.g. initials or code)"
     )
+    initials: str | None = Field(
+        default=None, description="D.1: Patient initials (e.g. J.D. or J.M.)"
+    )
     salutation: str | None = Field(
         default=None, description="Salutation (e.g. Mr., Mrs., Dr.)"
     )
@@ -28,6 +33,9 @@ class Patient(BaseModel):
     age: int | None = Field(default=None, ge=0, le=125, description="Patient age")
     age_unit: str | None = Field(
         default="Years", description="Age unit (Years, Months, Days)"
+    )
+    dob: str | None = Field(
+        default=None, description="D.2.1: Date of birth (YYYY-MM-DD)"
     )
     gender: str | None = Field(
         default=None, description="Gender (e.g. Male, Female, Other, or M, F, O)"
@@ -49,4 +57,8 @@ class Patient(BaseModel):
     )
     death_details: DeathDetails | None = Field(
         default=None, description="Death details if patient died"
+    )
+    medical_history: list[MedicalHistoryItem] = Field(
+        default_factory=list,
+        description="D.7: Relevant medical history and concurrent conditions of patient",
     )

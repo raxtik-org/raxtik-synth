@@ -1,0 +1,44 @@
+[default.extend-words]
+# Pharmacovigilance & Medical Terminology
+cioms = "cioms"
+icsr = "icsr"
+e2b = "e2b"
+meddra = "meddra"
+faers = "faers"
+aems = "aems"
+raxtik = "raxtik"
+vigilforms = "vigilforms"
+dechal = "dechal"
+rechal = "rechal"
+occp = "occp"
+occr = "occr"
+mfr = "mfr"
+sndr = "sndr"
+gndr = "gndr"
+foll = "foll"
+rept = "rept"
+prod = "prod"
+auth = "auth"
+lit = "lit"
+confid = "confid"
+ther = "ther"
+outc = "outc"
+indi = "indi"
+reac = "reac"
+rpsr = "rpsr"
+isr = "isr"
+
+[files]
+extend-exclude = [
+    ".git",
+    ".venv",
+    "site",
+    "htmlcov",
+    "*.duckdb",
+    "*.parquet",
+    "*.sqlite",
+    "*.xlsx",
+    "*.pdf",
+    "uv.lock",
+    "poetry.lock",
+]
