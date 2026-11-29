@@ -1,3 +1,6 @@
+import sys
+from collections.abc import Generator
+from contextlib import contextmanager
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -13,6 +16,14 @@ from raxtik_synth.sources.base import (
     register_case_source,
 )
 from raxtik_synth.sources.faers import ETLLookupSource, FAERSSource
+
+
+@contextmanager
+def mock_faers_client(mock_client_instance: Any) -> Generator[Any, None, None]:
+    mock_raxtik_etl = MagicMock()
+    mock_raxtik_etl.FAERS.return_value = mock_client_instance
+    with patch.dict(sys.modules, {"raxtik_etl": mock_raxtik_etl}):
+        yield mock_client_instance
 
 
 class DummySource(BaseCaseSource):
@@ -113,7 +124,7 @@ def test_faers_source_mocked() -> None:
     mock_client_instance.__enter__.return_value = mock_client_instance
     mock_client_instance.__exit__.return_value = None
 
-    with patch("raxtik_etl.FAERS", return_value=mock_client_instance):
+    with mock_faers_client(mock_client_instance):
         source = FAERSSource(period="2004Q1", tier="silver", enrich_pii=True)
         case = source.generate_case()
 
@@ -166,7 +177,7 @@ def test_case_generator_with_faers_source() -> None:
     mock_client_instance.__enter__.return_value = mock_client_instance
     mock_client_instance.__exit__.return_value = None
 
-    with patch("raxtik_etl.FAERS", return_value=mock_client_instance):
+    with mock_faers_client(mock_client_instance):
         gen = CaseGenerator(
             source=CaseSourceType.FAERS, period="2004Q1", enrich_pii=False
         )
@@ -198,7 +209,7 @@ def test_etl_lookup_source() -> None:
     mock_client_instance.__enter__.return_value = mock_client_instance
     mock_client_instance.__exit__.return_value = None
 
-    with patch("raxtik_etl.FAERS", return_value=mock_client_instance):
+    with mock_faers_client(mock_client_instance):
         lookup = ETLLookupSource(table_name="drug", column_name="reported_drug_name")
         random_item = lookup.get_random()
         assert random_item in ["Aspirin", "Lipitor", "Metformin"]
@@ -238,7 +249,7 @@ def test_faers_source_preserves_none_fields() -> None:
     mock_client_instance.__enter__.return_value = mock_client_instance
     mock_client_instance.__exit__.return_value = None
 
-    with patch("raxtik_etl.FAERS", return_value=mock_client_instance):
+    with mock_faers_client(mock_client_instance):
         source = FAERSSource(period="2004Q1")
         demo = source.get_case_demographics()
         assert demo["age"] is None
