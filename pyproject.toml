@@ -1,6 +1,6 @@
 [project]
 name = "raxtik-synth"
-version = "0.1.0"
+version = "0.1.1"
 description = "Synthetic pharmacovigilance (PV) data generation infrastructure for CIOMS, MedWatch, and ICH E2B adverse event safety cases."
 readme = "README.md"
 requires-python = ">=3.10"
