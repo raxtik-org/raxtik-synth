@@ -29,6 +29,8 @@ indi = "indi"
 reac = "reac"
 rpsr = "rpsr"
 isr = "isr"
+OT = "OT"
+ND = "ND"
 
 [files]
 extend-exclude = [
@@ -41,6 +43,8 @@ extend-exclude = [
     "*.sqlite",
     "*.xlsx",
     "*.pdf",
+    "*.ipynb",
+    "notebooks",
     "uv.lock",
     "poetry.lock",
 ]

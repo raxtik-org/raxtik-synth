@@ -30,7 +30,7 @@ jobs:
           python-version: "3.13"
 
       - name: Run spell check (typos)
-        uses: crate-ci/typos@master
+        uses: crate-ci/typos@v1.52.2
 
       - name: Run lint and type checking with tox-uv
         run: uvx --with tox-uv tox run -e quality
