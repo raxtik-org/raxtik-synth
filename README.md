@@ -1,10 +1,11 @@
 # Raxtik Synth
 
-[![CI](https://github.com/raxtik-org/raxtik-synth/actions/workflows/ci.yml/badge.svg)](https://github.com/raxtik-org/raxtik-synth/actions/workflows/ci.yml)
-[![Docs](https://img.shields.io/badge/docs-ReadTheDocs-blue.svg)](https://raxtik-synth.readthedocs.io/)
-[![codecov](https://codecov.io/gh/raxtik-org/raxtik-synth/branch/main/graph/badge.svg)](https://codecov.io/gh/raxtik-org/raxtik-synth)
 [![PyPI version](https://img.shields.io/pypi/v/raxtik-synth.svg)](https://pypi.org/project/raxtik-synth/)
+[![PyPI downloads](https://img.shields.io/pypi/dm/raxtik-synth.svg)](https://pypistats.org/packages/raxtik-synth)
 [![Python Versions](https://img.shields.io/pypi/pyversions/raxtik-synth.svg)](https://pypi.org/project/raxtik-synth/)
+[![Documentation Status](https://img.shields.io/readthedocs/raxtik-synth)](https://raxtik-synth.readthedocs.io/en/latest/)
+[![CI](https://github.com/raxtik-org/raxtik-synth/actions/workflows/ci.yml/badge.svg)](https://github.com/raxtik-org/raxtik-synth/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/raxtik-org/raxtik-synth/branch/main/graph/badge.svg)](https://codecov.io/gh/raxtik-org/raxtik-synth)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 
 `raxtik-synth` is an open-source Python library for generating realistic synthetic pharmacovigilance (PV) data. It provides structured adverse-event cases, patient demographics, medicinal products, clinical reactions, reporters, outcomes, and unstructured narratives for developing, testing, and evaluating safety systems.
@@ -18,7 +19,7 @@ The generated datasets are **synthetic and privacy-preserving by design**, enabl
 * **Pharmacovigilance Pipeline Testing:** Simulate complete safety datasets for end-to-end ingestion, validation, and analytics pipeline verification.
 * **Regulatory Form Generation (Downstream):** Provide rich, schema-valid synthetic cases to document renderers (such as `raxtik-forms`) to test layout boundaries and overflow handling on standard CIOMS I and MedWatch 3500A documents.
 * **AI & Document Extraction Benchmarking:** Train and evaluate OCR, Document Layout Analysis, and LLM-based structured data extraction models on diverse synthetic medical scenarios.
-* **Empirical Data Grounding:** Seed synthetic cases with authentic co-occurrence patterns, dosages, and outcomes sampled from FDA FAERS safety data via `raxtik-etl`.
+* **Empirical Data Grounding:** Seed synthetic cases with authentic co-occurrence patterns, dosages, and outcomes sampled from FDA FAERS safety data via [`raxtik-etl`](https://github.com/raxtik-org/raxtik-etl).
 
 ---
 
@@ -122,7 +123,7 @@ print(case.model_dump_json(indent=2))
 
 ## ⚡ Integration with `raxtik-etl` (FDA FAERS Data)
 
-`raxtik-synth` supports optional empirical data integration through **`raxtik-etl`**, enabling synthetic PV datasets informed by real-world FAERS distributions:
+`raxtik-synth` supports optional empirical data integration through [**`raxtik-etl`**](https://github.com/raxtik-org/raxtik-etl) ([PyPI](https://pypi.org/project/raxtik-etl/)), enabling synthetic PV datasets informed by real-world FAERS distributions:
 
 ```python
 # Optional empirical data integration through raxtik-etl
